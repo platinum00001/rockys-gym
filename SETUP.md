@@ -162,8 +162,8 @@ Prices in `data/content.js` are marked when the sources disagree or come from th
 - "Boxing monthly access" at $35 was posted without a definition.
 - Weekend hours on the site follow Facebook (Saturday 6:00 AM – 7:00 PM, Sunday 6:00 AM – 6:00 PM). Some directories say 7:00 AM – 7:00 PM both days.
 - Holiday hours are "half days." The clock times were not published.
-- Boxing and Muay Thai are Monday / Wednesday / Friday. Start times were not published. SIZZLE is Tuesday and Thursday at 7:00 PM, 18+, with Kelsey.
-- Trainer bios, last names for Evan, Bobby, and Kelsey, and their photos.
+- The site lists two classes: Boxing (Monday / Wednesday / Friday; start times were not published) and Open Gym (all open hours).
+- Trainer bios, last names for Evan and Bobby, and their photos.
 - Waiver text. The page is an obvious placeholder. Replace `waiver` in `data/content.js` and change `waiver.version` when you do.
 - Whether the summer youth camp dates for next year are set.
 - The next Rumble on the Rez date.

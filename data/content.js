@@ -134,30 +134,12 @@ window.ROCKYS_CONTENT = {
       confirmed: false
     },
     {
-      id: "muay-thai",
-      name: "Muay Thai",
-      days: ["Mon", "Wed", "Fri"],
-      time: "",
-      timeNote: "",
-      summary: "Youth and adult Muay Thai with the boxing coaches. Call or stop by for the start time.",
-      confirmed: false
-    },
-    {
-      id: "sizzle",
-      name: "SIZZLE",
-      days: ["Tue", "Thu"],
-      time: "7:00 PM",
-      timeNote: "",
-      summary: "Women's dance fitness for 18 and over: hip-hop, Latin, burlesque, and street dance with Kelsey.",
-      confirmed: true
-    },
-    {
       id: "open-gym",
-      name: "Open gym",
-      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      time: "During open hours",
+      name: "Open Gym",
+      days: ["Every day"],
+      time: "Mon–Fri 5 AM–9 PM · Sat 6 AM–7 PM · Sun 6 AM–6 PM",
       timeNote: "",
-      summary: "Weights, machines, and cardio whenever the doors are open.",
+      summary: "Train on your own schedule whenever the doors are open. The floor has Hammer Strength, Cybex, and Matrix machines, free weights and squat racks, a deadlift platform, and cardio. Bring your key tag, or buy a day pass at the desk or online.",
       confirmed: true
     }
   ],
@@ -200,17 +182,6 @@ window.ROCKYS_CONTENT = {
       photoAlt: "",
       facts: [
         "Coaches boxing at the club."
-      ],
-      bio: ""
-    },
-    {
-      id: "kelsey",
-      name: "Kelsey",
-      role: "SIZZLE instructor",
-      photo: "",
-      photoAlt: "",
-      facts: [
-        "Leads SIZZLE, the 18+ women's dance fitness class, Tuesday and Thursday at 7:00 PM."
       ],
       bio: ""
     }
@@ -346,11 +317,11 @@ window.ROCKYS_CONTENT = {
     },
     {
       q: "How old do I have to be?",
-      a: "Boxing has a rate for 16 and under. SIZZLE is 18 and over. Call the desk about younger kids on the gym floor."
+      a: "Boxing has a rate for 16 and under. Call the desk about younger kids on the gym floor."
     },
     {
       q: "When is boxing?",
-      a: "Group boxing and Muay Thai run Monday, Wednesday, and Friday. Call or stop by for current class times. SIZZLE is Tuesday and Thursday at 7:00 PM."
+      a: "Group boxing runs Monday, Wednesday, and Friday. Call or stop by for current class times. Open Gym is available whenever the gym is open."
     },
     {
       q: "Do you have showers and parking?",
