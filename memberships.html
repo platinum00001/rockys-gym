@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memberships and day passes · Rocky's Gym</title>
+  <meta name="description" content="Day passes, week passes, monthly dues, boxing rates, tanning, and the key tag at Rocky's Gym &amp; Fitness.">
+  <meta name="theme-color" content="#1b1e23">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://platinum00001.github.io/rockys-gym/memberships.html">
+  <meta property="og:title" content="Memberships and day passes">
+  <meta property="og:description" content="Buy a day or week pass, or see the monthly and boxing rates.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://platinum00001.github.io/rockys-gym/images/gym-floor.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-root="." data-page="memberships">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Pay as you go</p>
+        <h1>Memberships</h1>
+        <p class="lede">No contracts. Cards are accepted at the desk. Online links use Square and stay off until each link is pasted into config.js.</p>
+        <p data-expiry-rule></p>
+      </div>
+    </section>
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <h2>Day or week pass</h2>
+        <form id="pass-checkout" class="card">
+          <label>Name <input name="name" required autocomplete="name" maxlength="120"></label>
+          <label>Email <input name="email" type="email" required autocomplete="email" maxlength="320"></label>
+          <fieldset>
+            <legend>Pass</legend>
+            <label><input type="radio" name="pass_type" value="day" checked> Day pass</label>
+            <label><input type="radio" name="pass_type" value="week"> Week pass</label>
+          </fieldset>
+          <div class="hero-actions">
+            <button class="btn btn-sun" id="demo-pass" type="submit">Create a demo pass</button>
+            <button class="btn btn-navy" type="submit" data-pay="square">Pay with Square</button>
+          </div>
+          <p id="checkout-note" class="fine"></p>
+        </form>
+      </div>
+    </section>
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+        <h2>The board</h2>
+        <div class="price-grid" id="price-root"></div>
+        <p class="fine">Personal training prices were not published. <a href="trainers.html#book">Ask for a session</a>. A guest visit is a request, not a charge: <a href="guest-pass.html">free guest pass</a>.</p>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="config.js"></script>
+  <script src="data/content.js"></script>
+  <script src="js/expiry.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/passes.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="nav.js"></script>
+  <script src="js/listings.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

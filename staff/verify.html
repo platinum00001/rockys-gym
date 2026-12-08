@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scan a pass · Rocky's Gym</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1b1e23">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-root=".." data-page="verify">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Front desk</p>
+        <h1>Day pass scanner</h1>
+        <section id="scanner-login" class="card" hidden>
+          <p>Same staff password as the events page. It is checked on the server.</p>
+          <form id="scan-login">
+            <label>Password <input id="scan-password" type="password" autocomplete="current-password" required></label>
+            <button class="btn btn-sun" type="submit">Log in</button>
+            <p id="scan-login-error" class="form-status is-error" role="alert"></p>
+          </form>
+          <p><a href="admin.html">Events admin</a></p>
+        </section>
+        <section id="scanner-app" hidden>
+          <p id="demo-scan-note" class="needs-detail" hidden><span>Demo</span> Supabase is not connected, so this scanner can only see demo passes saved in this browser. The shared password takes over once the Edge Functions are deployed.</p>
+          <div class="hero-actions">
+            <button class="btn btn-navy" id="start-camera" type="button">Use camera</button>
+            <button class="btn btn-outline" id="scan-logout" type="button" style="color:#1b1e23;border-color:#1b1e23">Log out</button>
+            <a href="admin.html">Events</a>
+          </div>
+          <video id="scan-video" hidden playsinline></video>
+          <p id="camera-note" class="fine"></p>
+          <label>Code or link <input id="manual-token" autocomplete="off"></label>
+          <button class="btn btn-sun" id="manual-check" type="button">Check pass</button>
+          <p id="scan-result" class="status-banner" hidden role="status"></p>
+          <p id="scan-detail"></p>
+          <button class="btn btn-navy" id="redeem" type="button" hidden>Check in</button>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../vendor/jsQR.js"></script>
+  <script src="../config.js"></script>
+  <script src="../data/content.js"></script>
+  <script src="../js/expiry.js"></script>
+  <script src="../js/site.js"></script>
+  <script src="../js/passes.js"></script>
+  <script src="../js/forms.js"></script>
+  <script src="../nav.js"></script>
+  <script src="../js/verify.js"></script>
+</body>
+</html>

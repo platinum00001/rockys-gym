@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const expiry = require("../js/expiry.js");
+const events = require("../js/events.js");
+
+const zone = "America/New_York";
+const close = {
+  Mon: "21:00", Tue: "21:00", Wed: "21:00", Thu: "21:00", Fri: "21:00",
+  Sat: "19:00", Sun: "18:00"
+};
+
+const tenAm = expiry.zonedDateTimeToUtc(2026, 7, 11, 10, 0, 0, zone);
+assert.equal(tenAm.toISOString(), "2026-07-11T14:00:00.000Z");
+
+const day = expiry.computeExpiry(tenAm, "day", { rule: "24h", timeZone: zone, closeByWeekday: close });
+assert.equal(day.toISOString(), "2026-07-12T14:00:00.000Z");
+
+const week = expiry.computeExpiry(tenAm, "week", { rule: "24h", timeZone: zone, closeByWeekday: close });
+assert.equal(week.toISOString(), "2026-07-18T14:00:00.000Z");
+
+const mondayMorning = expiry.zonedDateTimeToUtc(2026, 12, 7, 6, 0, 0, zone);
+const mondayClose = expiry.computeExpiry(mondayMorning, "day", {
+  rule: "end_of_business_day",
+  timeZone: zone,
+  closeByWeekday: close
+});
+assert.equal(mondayClose.toISOString(), "2026-12-08T02:00:00.000Z");
+
+const saturdayLate = expiry.zonedDateTimeToUtc(2026, 12, 12, 20, 0, 0, zone);
+const nextClose = expiry.computeExpiry(saturdayLate, "day", {
+  rule: "end_of_business_day",
+  timeZone: zone,
+  closeByWeekday: close
+});
+assert.equal(nextClose.toISOString(), "2026-12-13T23:00:00.000Z");
+
+const list = [
+  { id: "a", title: "Future", starts_at: "2026-12-20T15:00:00.000Z", ends_at: null, published: true },
+  { id: "b", title: "Done", starts_at: "2026-07-11T14:00:00.000Z", ends_at: "2026-07-11T22:00:00.000Z", published: true },
+  { id: "c", title: "Hidden", starts_at: "2026-12-20T15:00:00.000Z", published: false },
+  { id: "d", title: "Undated", starts_at: null, published: true }
+];
+const grouped = events.classify(list, new Date("2026-12-08T18:00:00.000Z"));
+assert.deepEqual(grouped.upcoming.map((row) => row.id), ["a", "d"]);
+assert.deepEqual(grouped.past.map((row) => row.id), ["b"]);
+
+const signature = crypto.createHmac("sha256", "asdf1234")
+  .update("https://example.com/webhook" + "{\"hello\":\"world\"}")
+  .digest("base64");
+assert.equal(signature, "2kRE5qRU2tR+tBGlDwMEw2avJ7QM4ikPYD/PJ3bd9Og=");
+
+const backup = JSON.parse(fs.readFileSync(new URL("../data/events.json", import.meta.url)));
+const sql = fs.readFileSync(new URL("../supabase/migrations/20261208190000_init.sql", import.meta.url), "utf8");
+for (const event of backup) {
+  assert.ok(sql.includes(event.id), event.id);
+  assert.ok(sql.includes(event.title), event.title);
+}
+
+const banned = [];
+function walk(dir) {
+  for (const name of fs.readdirSync(dir)) {
+    const full = dir + "/" + name;
+    if (name === "node_modules" || name === "vendor" || name === "tests") continue;
+    const stat = fs.statSync(full);
+    if (stat.isDirectory()) walk(full);
+    else if (/\.(js|html|css|json)$/.test(name) && !full.includes("/supabase/")) {
+      const text = fs.readFileSync(full, "utf8");
+      if (text.includes("STAFF_PASSWORD")) banned.push(full);
+    }
+  }
+}
+walk(new URL("..", import.meta.url).pathname);
+assert.deepEqual(banned, []);
+
+console.log("unit tests ok");

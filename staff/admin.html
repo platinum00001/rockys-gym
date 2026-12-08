@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff login · Rocky's Gym</title>
+  <meta name="description" content="Staff login for events at Rocky's Gym.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1b1e23">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-root=".." data-page="admin">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <section id="login-panel" class="card">
+          <p class="eyebrow">Staff</p>
+          <h1>Staff login</h1>
+          <p>One shared password for events and the day-pass scanner. It is checked on the server. It is not saved in this website's code.</p>
+          <form id="staff-login">
+            <label>Password <input id="staff-password" type="password" autocomplete="current-password" required></label>
+            <button class="btn btn-sun" type="submit">Log in</button>
+            <p id="login-error" class="form-status is-error" role="alert"></p>
+          </form>
+          <p><a href="verify.html">Day pass scanner</a></p>
+        </section>
+        <section id="admin-app" hidden>
+          <div class="hero-actions">
+            <a class="btn btn-navy" href="verify.html">Scan a day pass</a>
+            <button class="btn btn-outline" id="logout" type="button" style="color:#1b1e23;border-color:#1b1e23">Log out</button>
+          </div>
+          <h1 id="form-heading">Add an event</h1>
+          <p>Times are Eastern (East Falmouth). After the end time, the public page files the event under Past by itself. Unpublished events stay off the public page.</p>
+          <form id="event-form" class="card">
+            <input type="hidden" name="event_id">
+            <label>Title <input name="title" required maxlength="160"></label>
+            <fieldset>
+              <legend>When</legend>
+              <label><input type="radio" name="when_mode" value="timed" checked> Date and time</label>
+              <label><input type="radio" name="when_mode" value="all_day"> All day</label>
+              <label><input type="radio" name="when_mode" value="tba"> Date not announced</label>
+            </fieldset>
+            <div data-when="timed">
+              <label>Starts <input name="starts_at" type="datetime-local"></label>
+              <label>Ends <input name="ends_at" type="datetime-local"></label>
+            </div>
+            <div data-when="all_day" hidden>
+              <label>Start date <input name="starts_date" type="date"></label>
+              <label>End date <input name="ends_date" type="date"></label>
+            </div>
+            <label>Schedule note <input name="schedule_note" maxlength="200" placeholder="Optional, such as doors at 10"></label>
+            <label>Location <input name="location" maxlength="300"></label>
+            <label>Description <textarea name="description" maxlength="8000"></textarea></label>
+            <label>Price or donation <input name="price_note" maxlength="160" placeholder="$10 donation"></label>
+            <label>RSVP or ticket link <input name="rsvp_url" type="url" inputmode="url" placeholder="https://"></label>
+            <label class="check"><input name="published" type="checkbox" checked> Publish on the website</label>
+            <label>Cover photo <input name="cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+            <label class="check"><input name="clear_image" type="checkbox"> Remove the current cover photo</label>
+            <label>Photo recap <textarea name="recap" maxlength="8000"></textarea></label>
+            <label>Recap photo <input name="recap_photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+            <label class="check"><input name="clear_recap" type="checkbox"> Remove the current recap photo</label>
+            <div class="hero-actions admin-actions">
+              <button class="btn btn-sun" id="save-event" type="submit">Add event</button>
+              <button class="btn btn-outline" id="cancel-edit" type="button" hidden style="color:#1b1e23;border-color:#1b1e23">Cancel edit</button>
+            </div>
+            <p id="admin-status" class="form-status" role="status"></p>
+          </form>
+          <h2>Posted events</h2>
+          <ul id="admin-event-list" class="stack plain-list"></ul>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../config.js"></script>
+  <script src="../data/content.js"></script>
+  <script src="../js/expiry.js"></script>
+  <script src="../js/site.js"></script>
+  <script src="../js/events.js"></script>
+  <script src="../js/forms.js"></script>
+  <script src="../nav.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

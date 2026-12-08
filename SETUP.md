@@ -1,0 +1,173 @@
+# Set up Rocky's Gym & Fitness site
+
+The site is static HTML, CSS, and JavaScript at the repository root. GitHub Pages serves it. Supabase holds passes, events, and form submissions. Square takes card payments. Nothing secret belongs in `config.js`.
+
+## 1. Edit the public facts
+
+| What | Where |
+|---|---|
+| Prices, hours, classes, reviews, trainers, FAQ, waiver text | `data/content.js` |
+| Backup event list (used only if Supabase is down) | `data/events.json` |
+| Supabase URL, anon key, Square links, demo switch, pass expiry rule | `config.js` |
+| Live events | Staff login on the site, after the steps below |
+
+Do not put the staff password, the Square webhook signature key, or the Supabase service role key in `config.js` or any other file that GitHub Pages will publish.
+
+## 2. Apply the database
+
+In the Supabase dashboard, open the SQL editor and run `supabase/migrations/20261208190000_init.sql`.
+
+Or, with the CLI, from this folder:
+
+```bash
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+```
+
+That file creates:
+
+- `events` — public can read rows with `published = true` only
+- `day_passes` — no anon access at all (row level security, and the grants are revoked)
+- `newsletter_signups`, `guest_pass_requests`, `waivers`, `event_rsvps`, `contact_messages`, `training_inquiries` — anon can insert one row and cannot read the table
+- `staff_login_attempts` — service role only
+- Storage bucket `event-images` — public read, no public upload
+
+The migration also seeds the events from the December 2026 research brief. Those same rows are in `data/events.json`.
+
+## 3. Deploy the Edge Functions
+
+```bash
+supabase functions deploy square-webhook --no-verify-jwt
+supabase functions deploy verify-pass --no-verify-jwt
+supabase functions deploy create-demo-pass --no-verify-jwt
+supabase functions deploy admin-events --no-verify-jwt
+```
+
+`supabase/config.toml` already sets `verify_jwt = false` for these four. They check a Square signature, a pass token, the demo flag, or the staff password themselves. The `--no-verify-jwt` flag matches that file. Do not turn JWT verification on for the webhook: Square does not send a Supabase token.
+
+`SUPABASE_URL` and the service role key are injected into hosted functions. Do not copy the service role key into the website.
+
+### Secrets
+
+```bash
+supabase secrets set \
+  STAFF_PASSWORD="choose-a-long-shared-password" \
+  SQUARE_WEBHOOK_SIGNATURE_KEY="from the Square webhook subscription" \
+  SQUARE_WEBHOOK_NOTIFICATION_URL="https://YOUR_PROJECT.supabase.co/functions/v1/square-webhook" \
+  PASS_EXPIRY_RULE="24h" \
+  BUSINESS_TIMEZONE="America/New_York" \
+  CLOSE_MON_FRI="21:00" \
+  CLOSE_SAT="19:00" \
+  CLOSE_SUN="18:00" \
+  DAY_PASS_CENTS="1500" \
+  WEEK_PASS_CENTS="3000" \
+  DEMO_MODE="true"
+```
+
+`STAFF_PASSWORD` must be at least 12 characters. It is the one password for the events admin and the day-pass scanner. There are no staff email accounts.
+
+To change it later, run `supabase secrets set STAFF_PASSWORD="the-new-password"`. Old sessions stop working immediately, because the session token is signed with that password. Tell the desk the new password. It never goes in the git repo.
+
+For a local function server, copy `supabase/functions/.env.example` to `supabase/functions/.env` and fill the same names. That file is gitignored.
+
+### Pass expiry
+
+`PASS_EXPIRY_RULE` must match `passExpiryRule` in `config.js`.
+
+- `24h` — a day pass expires 24 hours after purchase. This is the default.
+- `end_of_business_day` — a day pass expires at closing time that day. If it is bought after close, it expires at the next closing time.
+
+Week passes always last 7 days. Closing times above match the Facebook hours in `data/content.js` (weekdays 9:00 PM, Saturday 7:00 PM, Sunday 6:00 PM). If Rocky confirms different weekend hours, change the hours file and these three `CLOSE_` secrets together.
+
+`DAY_PASS_CENTS` and `WEEK_PASS_CENTS` must match the Square charge. The webhook creates a pass only when the payment is completed, in USD, and the amount matches one of those numbers (or the Square note contains the word `day` or `week`). Any other Square payment is acknowledged and ignored, so membership dues do not mint a day pass.
+
+## 4. Staff login and posting an event
+
+1. Put the real Supabase URL and anon (or publishable) key in `config.js`.
+2. Deploy `admin-events` and set `STAFF_PASSWORD`.
+3. Open the site, scroll to the footer, and choose **Staff login**. The direct page is `staff/admin.html`.
+4. Type the shared password. The browser keeps a signed session for 8 hours. It does not keep the password.
+5. Add an event: title, date and time (Eastern), or all day, or "date not announced", plus location, description, price or donation, ticket link, cover photo, and a written photo recap. Leave **Publish on the website** checked.
+6. Save. The public Events page reads published rows from Supabase. After the end time, the event moves to the Past tab on its own. Upload a recap photo on the past event if you have one.
+7. Edit or delete from the list under the form. Delete also removes that event's photos from storage.
+8. **Scan a day pass** on the same page uses the same password. Eight wrong passwords from one network inside 15 minutes get a short lockout.
+
+There is no separate staff user to create in Supabase Auth.
+
+## 5. Square payment links and the webhook
+
+Rocky's Square account is not connected yet. Until it is, leave every `squareLinks` value in `config.js` as `""`. With `demoMode: true`, the membership page can still issue a demo QR pass.
+
+When the Square account exists:
+
+1. Create a payment link for each product (day pass, week pass, monthly, boxing, key tag, tanning).
+2. Paste each URL into `squareLinks` in `config.js`.
+3. Set the day-pass link's price to the same cents as `DAY_PASS_CENTS` (1500 is $15). Set the week pass to `WEEK_PASS_CENTS` (3000 is $30).
+4. In the Square Developer dashboard, subscribe the webhook to `payment.updated` and `payment.created`.
+5. Notification URL: `https://YOUR_PROJECT.supabase.co/functions/v1/square-webhook`
+6. Copy that subscription's signature key into `SQUARE_WEBHOOK_SIGNATURE_KEY`.
+7. Set `SQUARE_WEBHOOK_NOTIFICATION_URL` to the exact notification URL, including `https://`. Square signs `notification URL + raw body`. A trailing slash mismatch will reject every payment.
+8. On the payment link, set the redirect after payment to `https://YOUR_DOMAIN/pass.html`. Square may append `orderId`. The pass page polls until the webhook has stored the pass, then shows the QR code.
+
+The QR code encodes `https://YOUR_DOMAIN/staff/verify.html?t=...`. `siteUrl` in `config.js` must be the public origin visitors use, or the codes printed at home will point at the wrong host. Local testing uses the current localhost origin instead.
+
+Set `demoMode` to `false` in `config.js` and `DEMO_MODE` to `false` before launch so strangers cannot mint free passes.
+
+## 6. GitHub Pages
+
+The site is meant to be served from the `main` branch, root folder.
+
+1. On GitHub: Settings → Pages → Build and deployment → Deploy from branch.
+2. Branch: `main`. Folder: `/ (root)`.
+3. `.nojekyll` is already in the root so Pages will not drop files that start with an underscore.
+4. The default URL for this repository is `https://platinum00001.github.io/rockys-gym/`.
+5. If you attach a custom domain, change `siteUrl` in `config.js`, the canonical links in each HTML file, and `sitemap.xml`. Then set the Square redirect to that domain.
+
+Links in the HTML are relative, so the site also works in a project subpath.
+
+## 7. Try it on your own machine
+
+```bash
+python3 -m http.server 8765
+```
+
+Open `http://127.0.0.1:8765/`.
+
+- Memberships → Create a demo pass. You should get a QR code and a countdown. No card is charged.
+- Open the staff link under the code, or scan it. With Supabase still on the placeholder, the scanner is in demo mode and can see only passes in that same browser. Check in. The next look should say **ALREADY USED**.
+- Events shows the backup list, with a note that Supabase is not connected. Upcoming and Past are split by date.
+
+After Supabase is connected, create the demo pass again. It is stored in `day_passes` only while `DEMO_MODE=true`. The scanner then requires the shared password, and check-in sets `used_at`.
+
+## 8. Placeholders that still need Rocky
+
+Prices in `data/content.js` are marked when the sources disagree or come from the unpublished 2025 draft. In particular:
+
+- Day pass is shown as **$15** (2025 draft). A 2023 interview said **$10**.
+- Week $30, monthly $40, auto-pay $30, discounted $28, tanning $12 and $75, boxing $70 / $55, key tag $5. Confirm before charging them.
+- "Boxing monthly access" at $35 was posted without a definition.
+- Weekend hours on the site follow Facebook (Saturday 6:00 AM – 7:00 PM, Sunday 6:00 AM – 6:00 PM). Some directories say 7:00 AM – 7:00 PM both days.
+- Holiday hours are "half days." The clock times were not published.
+- Boxing and Muay Thai are Monday / Wednesday / Friday. Start times were not published. SIZZLE is Tuesday and Thursday at 7:00 PM, 18+, with Kelsey.
+- Trainer bios, last names for Evan, Bobby, and Kelsey, and their photos.
+- Waiver text. The page is an obvious placeholder. Replace `waiver` in `data/content.js` and change `waiver.version` when you do.
+- Guest policy, gym age minimum, personal-training prices, and whether the powerlifting meet and summer camp still run.
+- The next Rumble on the Rez date.
+- Email `rockquality@comcast.net` and whether `(508) 540-0018` is dead.
+- A logo file. The header mark is a temporary letter R, not the shirt art.
+- Google review URL (`googleReviewUrl`). Instagram and TikTok were not found; leave those blank until accounts exist.
+- Square account and payment links.
+- Permission to publish more photos. The kids-with-shirts photo and the group photo under the awning (a child is in it) were left out on purpose. The in-gym U-Haul QR code was left out so the website does not start a truck rental.
+
+Someone already started an unpublished Wix draft at `raechelsmemmoments.wixstudio.com/rockysgym` (© 2025 Raechel's Memorable Moments). Tell James. The template filler from that draft (fake trainers, "weekly magazine," the $12.99 plan) is not on this site.
+
+## 9. What the anon key must not be able to do
+
+After the migration, these checks should fail with the anon key and succeed only through the functions:
+
+- `GET /rest/v1/day_passes` — permission denied or zero rows, never a list of passes
+- `GET /rest/v1/newsletter_signups` — no rows
+- `GET /rest/v1/events?published=eq.false` — no unpublished events
+- `POST /rest/v1/events` — rejected
+
+`POST /rest/v1/newsletter_signups` with an email should succeed.

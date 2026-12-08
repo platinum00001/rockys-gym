@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free guest pass · Rocky's Gym</title>
+  <meta name="description" content="Request a first visit at Rocky's Gym &amp; Fitness in East Falmouth.">
+  <meta name="theme-color" content="#1b1e23">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://platinum00001.github.io/rockys-gym/guest-pass.html">
+  <meta property="og:title" content="Request a guest pass">
+  <meta property="og:description" content="Ask the desk for a first visit. The form is a request, not a ticket.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://platinum00001.github.io/rockys-gym/images/storefront-awning.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-root="." data-page="guest">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">First visit</p>
+        <h1>Guest pass</h1>
+        <p class="lede">This asks the desk for a free first visit. It is not a confirmed pass until someone at the gym says so. A written guest rule was not published.</p>
+        <form class="card" data-table="guest_pass_requests" data-success="Request sent. Call if you do not hear back.">
+          <label>Name <input name="name" required maxlength="200" autocomplete="name"></label>
+          <label>Email <input name="email" type="email" required maxlength="320" autocomplete="email"></label>
+          <label>Phone <input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+          <label>Day you hope to come <input name="preferred_date" type="date"></label>
+          <label>Anything the desk should know <textarea name="note" maxlength="2000"></textarea></label>
+          <label class="hp">Company <input name="company" tabindex="-1" autocomplete="off" aria-hidden="true"></label>
+          <button class="btn btn-sun" type="submit">Request a visit</button>
+          <p class="form-status" role="status"></p>
+        </form>
+        <p>Sign the <a href="waiver.html">acknowledgment</a> before you train.</p>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="config.js"></script>
+  <script src="data/content.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="nav.js"></script>
+</body>
+</html>

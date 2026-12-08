@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your pass · Rocky's Gym</title>
+  <meta name="description" content="QR day pass for Rocky's Gym &amp; Fitness.">
+  <meta name="theme-color" content="#1b1e23">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-root="." data-page="pass">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Show this at the desk</p>
+        <h1>Your pass</h1>
+        <p id="pass-empty" hidden>No pass is on this page yet. <a href="memberships.html">Get a day or week pass</a>.</p>
+        <p id="pass-wait" hidden>Waiting for Square to confirm the payment…</p>
+        <div id="pass-view" class="pass-sheet" hidden>
+          <p id="pass-state" class="status-banner" role="status"></p>
+          <p id="pass-name"></p>
+          <p id="pass-meta"></p>
+          <p id="pass-countdown" aria-live="polite"></p>
+          <div id="qr-slot"></div>
+          <p class="fine">The code opens the staff scanner. Staff link: <a id="verify-link" href="staff/verify.html"></a></p>
+          <button class="btn btn-outline no-print" type="button" onclick="window.print()" style="color:#1b1e23;border-color:#1b1e23">Print</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="vendor/qrcode-generator.js"></script>
+  <script src="config.js"></script>
+  <script src="data/content.js"></script>
+  <script src="js/expiry.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/passes.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="nav.js"></script>
+  <script src="js/pass-page.js"></script>
+</body>
+</html>

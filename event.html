@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event · Rocky's Gym</title>
+  <meta name="description" content="Event details, tickets, and RSVP for Rocky's Gym &amp; Fitness.">
+  <meta name="theme-color" content="#1b1e23">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://platinum00001.github.io/rockys-gym/events.html">
+  <meta property="og:title" content="Rocky's event">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://platinum00001.github.io/rockys-gym/images/storefront-awning.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-root="." data-page="event">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <p><a href="events.html">All events</a></p>
+        <article id="event-detail"><p>Loading the event…</p></article>
+        <form id="rsvp-form" class="card" hidden data-table="event_rsvps" data-success="RSVP sent. The desk has your name.">
+          <h2>RSVP</h2>
+          <input type="hidden" name="event_id">
+          <input type="hidden" name="event_title">
+          <label>Name <input name="name" required maxlength="200" autocomplete="name"></label>
+          <label>Email <input name="email" type="email" required maxlength="320" autocomplete="email"></label>
+          <label>How many people <input name="guests" type="number" min="1" max="20" value="1" required></label>
+          <label>Note <textarea name="note" maxlength="2000"></textarea></label>
+          <label class="hp">Company <input name="company" tabindex="-1" autocomplete="off" aria-hidden="true"></label>
+          <button class="btn btn-sun" type="submit">Send RSVP</button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="config.js"></script>
+  <script src="data/content.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="nav.js"></script>
+  <script src="js/events-page.js"></script>
+</body>
+</html>
