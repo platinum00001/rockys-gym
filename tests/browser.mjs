@@ -135,7 +135,9 @@ try {
   }
   await account.$eval("#tdee-form", (form) => form.requestSubmit());
   const fuel = (await account.$eval("#tdee-out", (node) => node.textContent)).toLowerCase();
-  if (!fuel.includes("calories a day")) failures.push("calculator did not run: " + fuel);
+  if (!fuel.includes("training day") || !fuel.includes("rest day") || !fuel.includes("lean bulk")) {
+    failures.push("calculator did not run: " + fuel);
+  }
   if (!(await account.$("#timer-start"))) failures.push("round timer missing");
   const amenities = await open("/amenities.html", 390);
   const amenityText = await amenities.$eval("#main", (node) => node.innerText);

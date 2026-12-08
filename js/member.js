@@ -79,25 +79,46 @@
       toolsBlock();
   }
 
-  function toolsBlock() {
+  function choice(value, label, current) {
+    return '<option value="' + value + '"' + (String(current) === String(value) ? " selected" : "") + ">" + label + "</option>";
+  }
+
+  function toolsBlock(saved) {
+    var row = saved || {};
+    var goal = row.goal || "lean-bulk";
+    var activity = Number(row.activity || 1.55);
     return '<section class="card" id="fuel">' +
-      "<h2>Calorie calculator</h2>" +
-      "<p>An estimate from the Mifflin-St Jeor equation. It is not medical advice.</p>" +
-      '<form id="tdee-form">' +
-        '<label>Sex <select name="sex"><option value="male">Male</option><option value="female">Female</option></select></label>' +
-        '<label>Age <input name="age" type="number" min="14" max="90" value="30" required></label>' +
-        '<label>Weight (lb) <input name="weightLb" type="number" min="80" max="500" value="180" required></label>' +
-        '<label>Height (inches) <input name="heightIn" type="number" min="48" max="90" value="70" required></label>' +
-        '<label>Activity <select name="activity">' +
-          '<option value="1.2">Desk job, little training</option>' +
-          '<option value="1.375" selected>Training 1–3 days</option>' +
-          '<option value="1.55">Training 3–5 days</option>' +
-          '<option value="1.725">Hard training most days</option>' +
+      "<h2>Bodybuilding Macro Calculator</h2>" +
+      "<p>General guidance for lifters, not medical advice.</p>" +
+      '<form id="tdee-form" class="macro-setup">' +
+        '<label>Sex <select name="sex">' +
+          choice("male", "Male", row.sex || "male") +
+          choice("female", "Female", row.sex || "male") +
         "</select></label>" +
-        '<label>Goal <select name="goal"><option value="cut">Cut</option><option value="maintain" selected>Maintain</option><option value="bulk">Bulk</option></select></label>' +
+        '<label>Age <input name="age" type="number" min="14" max="90" value="' + esc(row.age || 30) + '" required></label>' +
+        '<label>Weight (lb) <input name="weightLb" type="number" min="80" max="500" step="0.1" value="' + esc(row.weight_lb || 180) + '" required></label>' +
+        '<label>Height (inches) <input name="heightIn" type="number" min="48" max="90" step="0.1" value="' + esc(row.height_in || 70) + '" required></label>' +
+        '<label>Training <select name="activity">' +
+          choice("1.2", "Lifting 0–1 day a week", activity) +
+          choice("1.375", "Lifting 2–3 days", activity) +
+          choice("1.55", "Lifting 4–5 days", activity) +
+          choice("1.725", "Lifting 6 days, or a physical job", activity) +
+        "</select></label>" +
+        '<label>Goal <select name="goal">' +
+          choice("lean-bulk", "Lean bulk", goal) +
+          choice("bulk", "Bulk", goal) +
+          choice("cut", "Cut", goal) +
+          choice("shred", "Contest prep / shred", goal) +
+          choice("maintain", "Maintain", goal) +
+        "</select></label>" +
+        '<label>Protein (grams per lb) <input name="proteinPerLb" type="number" min="0.6" max="1.6" step="0.1" value="' + esc(row.protein_per_lb || 1) + '" required></label>' +
+        '<label>Carbs share of the calories left after protein (%) <input name="carbPercent" type="number" min="20" max="80" value="' + esc(row.carb_percent || 60) + '" required></label>' +
+        '<label>Meals per day <input name="meals" type="number" min="3" max="6" value="' + esc(row.meals || 4) + '" required></label>' +
+        '<label>Training days per week <input name="trainingDays" type="number" min="1" max="6" value="' + esc(row.training_days || 4) + '" required></label>' +
         '<button class="btn btn-sun" type="submit">Calculate</button>' +
       "</form>" +
       '<div id="tdee-out" class="tdee-out" aria-live="polite"></div>' +
+      '<p id="macro-save" class="form-status" role="status"></p>' +
       foodForm() +
       "</section>" +
       '<section class="card" id="training">' +
@@ -279,26 +300,88 @@
     });
   }
 
+  function mealLines(day) {
+    return day.meals.map(function (meal, index) {
+      return '<p class="meal-line"><span>Meal ' + (index + 1) + "</span><span>" +
+        meal.protein + "p / " + meal.carbs + "c / " + meal.fat + "f</span></p>";
+    }).join("");
+  }
+
+  function dayCard(title, day) {
+    var note = day.note ? "<p>" + esc(day.note) + "</p>" : "";
+    return '<article class="macro-day"><h3>' + title + "</h3>" +
+      "<p><strong>" + day.calories + "</strong> calories</p>" +
+      "<p>" + day.protein + "g protein · " + day.carbs + "g carbs · " + day.fat + "g fat</p>" +
+      note + mealLines(day) + "</article>";
+  }
+
+  function renderPlan(result) {
+    var bmi = tools().bmi(
+      document.querySelector('#tdee-form [name="weightLb"]').value,
+      document.querySelector('#tdee-form [name="heightIn"]').value
+    );
+    return "<p><strong>" + result.goalName + "</strong> · weekly average " + result.average + " calories</p>" +
+      "<p>" + esc(result.weeklyText) + "</p>" +
+      "<p>Protein " + result.proteinPerLb + " g per lb. After protein, " +
+      result.carbPercent + "% of the remaining calories are carbs and " +
+      result.fatPercent + "% are fat, across " + result.meals + " meals.</p>" +
+      "<p>BMR " + result.bmr + " · maintenance " + result.maintain +
+      " · BMI " + bmi + " · " + esc(tools().bmiLabel(bmi)) + "</p>" +
+      '<div class="macro-days">' +
+        dayCard("Training day", result.training) +
+        dayCard("Rest day", result.rest) +
+      "</div>";
+  }
+
+  function readMacroForm(form) {
+    var data = new FormData(form);
+    return {
+      sex: data.get("sex"),
+      age: data.get("age"),
+      weightLb: data.get("weightLb"),
+      heightIn: data.get("heightIn"),
+      activity: data.get("activity"),
+      goal: data.get("goal"),
+      proteinPerLb: data.get("proteinPerLb"),
+      carbPercent: data.get("carbPercent"),
+      meals: data.get("meals"),
+      trainingDays: data.get("trainingDays")
+    };
+  }
+
   function wireCalculator() {
     var form = document.getElementById("tdee-form");
-    if (!form) return;
-    form.addEventListener("submit", function (event) {
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = "1";
+    form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      var data = new FormData(form);
-      var result = tools().tdee({
-        sex: data.get("sex"),
-        age: data.get("age"),
-        weightLb: data.get("weightLb"),
-        heightIn: data.get("heightIn"),
-        activity: data.get("activity"),
-        goal: data.get("goal")
+      var input = readMacroForm(form);
+      var result = tools().macroPlan(input);
+      document.getElementById("tdee-out").innerHTML = renderPlan(result);
+      var status = document.getElementById("macro-save");
+      if (!auth().user()) {
+        status.textContent = "Sign in to keep this plan on your account.";
+        return;
+      }
+      var saved = await auth().rest("rockys_macro_plans?on_conflict=user_id", {
+        method: "POST",
+        prefer: "resolution=merge-duplicates,return=minimal",
+        body: {
+          user_id: auth().user().id,
+          sex: input.sex === "female" ? "female" : "male",
+          age: Number(input.age),
+          weight_lb: Number(input.weightLb),
+          height_in: Number(input.heightIn),
+          activity: Number(input.activity),
+          goal: input.goal,
+          protein_per_lb: Number(input.proteinPerLb),
+          carb_percent: Number(input.carbPercent),
+          meals: Number(input.meals),
+          training_days: Number(input.trainingDays),
+          updated_at: new Date().toISOString()
+        }
       });
-      var bmi = tools().bmi(data.get("weightLb"), data.get("heightIn"));
-      document.getElementById("tdee-out").innerHTML =
-        "<p><strong>" + result.calories + "</strong> calories a day</p>" +
-        "<p>BMR " + result.bmr + " · maintain " + result.maintain + "</p>" +
-        "<p>Protein " + result.protein + "g · carbs " + result.carbs + "g · fat " + result.fat + "g</p>" +
-        "<p>BMI " + bmi + " · " + tools().bmiLabel(bmi) + "</p>";
+      status.textContent = saved.ok ? "Saved to your account." : "The numbers are here. Saving the plan did not go through.";
     });
   }
 
@@ -319,6 +402,7 @@
     var foods = await loadRows("rockys_food_logs", "select=*&eaten_on=eq." + today() + "&order=created_at.desc");
     var workouts = await loadRows("rockys_workouts", "select=*&order=trained_on.desc&limit=30");
     var body = await loadRows("rockys_body_stats", "select=*&order=measured_on.asc");
+    var plans = await loadRows("rockys_macro_plans", "select=*&user_id=eq." + me.id);
     var root = document.getElementById("account-root");
     root.innerHTML = '<p class="eyebrow">Signed in</p><h1>My Rocky\'s</h1>' +
       '<button type="button" class="btn btn-outline ink" id="sign-out">Sign out</button>' +
@@ -326,7 +410,7 @@
       await profileForm(profile) +
       scheduleBlock(saved, rsvps) +
       passesBlock(passes) +
-      toolsBlock() +
+      toolsBlock(plans[0] || null) +
       bodyBlock(body);
     wireCommon();
     wireSignedIn(me, foods, workouts);
