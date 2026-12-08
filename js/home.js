@@ -24,42 +24,6 @@
     }).join("");
   }
 
-  function eventCard(event, past) {
-    var when = window.RockysEvents.formatWhen(event, (site().content().hours || {}).timezone);
-    var href = site().pageUrl("event.html") + "?id=" + encodeURIComponent(event.id);
-    var img = event.image_url
-      ? '<img src="' + esc(event.image_url) + '" alt="" loading="lazy">'
-      : "";
-    return '<article class="card event-card">' + img +
-      "<p class=\"eyebrow\">" + (past ? "Past" : "Upcoming") + "</p>" +
-      "<h3><a href=\"" + href + "\">" + esc(event.title) + "</a></h3>" +
-      "<p>" + esc(when) + "</p>" +
-      (event.location ? "<p>" + esc(event.location) + "</p>" : "") +
-      "</article>";
-  }
-
-  async function renderEvents() {
-    var root = document.getElementById("home-events");
-    if (!root || !window.RockysEvents) return;
-    try {
-      var loaded = await window.RockysEvents.load();
-      var groups = window.RockysEvents.classify(loaded.events, new Date());
-      var picks = groups.upcoming.slice(0, 2);
-      if (!picks.length) picks = groups.past.slice(0, 1);
-      if (!picks.length) {
-        root.innerHTML = "<p>No events posted yet.</p>";
-        return;
-      }
-      var pastIds = {};
-      groups.past.forEach(function (event) { pastIds[event.id] = true; });
-      root.innerHTML = picks.map(function (event) {
-        return eventCard(event, !!pastIds[event.id]);
-      }).join("");
-    } catch (e) {
-      root.innerHTML = "<p>Events could not be loaded. Call the gym for the next date.</p>";
-    }
-  }
-
   function jsonLd() {
     var biz = site().business();
     var hours = site().content().hours || { days: [] };
@@ -105,7 +69,6 @@
     if (document.body.dataset.page !== "home") return;
     renderPrices();
     renderReviews();
-    renderEvents();
     jsonLd();
     var node = document.querySelector("[data-hours]");
     if (node) node.innerHTML = site().hoursTableHtml();

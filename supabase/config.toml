@@ -19,3 +19,6 @@ verify_jwt = false
 
 [functions.rockys-admin-events]
 verify_jwt = false
+
+[functions.rockys-admin-members]
+verify_jwt = false

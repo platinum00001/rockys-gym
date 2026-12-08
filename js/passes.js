@@ -56,12 +56,13 @@
   async function createDemoPass(input) {
     if (site().supabaseReady() && site().config().demoMode) {
       try {
+        var memberToken = window.RockysAuth && window.RockysAuth.accessToken ? window.RockysAuth.accessToken() : "";
         var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-create-demo-pass", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             apikey: site().config().supabaseAnonKey,
-            Authorization: "Bearer " + site().config().supabaseAnonKey
+            Authorization: "Bearer " + (memberToken || site().config().supabaseAnonKey)
           },
           body: JSON.stringify({
             buyer_name: input.buyer_name,

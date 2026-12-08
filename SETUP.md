@@ -114,7 +114,7 @@ Rocky's Square account is not connected yet. Until it is, leave every `squareLin
 
 When the Square account exists:
 
-1. Create a payment link for each product (day pass, week pass, monthly, boxing, key tag, tanning).
+1. Create a payment link for each product (day pass, week pass, monthly, boxing, key tag).
 2. Paste each URL into `squareLinks` in `config.js`.
 3. Set the day-pass link's price to the same cents as `ROCKYS_DAY_PASS_CENTS` (1500 is $15). Set the week pass to `ROCKYS_WEEK_PASS_CENTS` (3000 is $30).
 4. In the Square Developer dashboard, subscribe the webhook to `payment.updated` and `payment.created`.
@@ -158,14 +158,14 @@ After Supabase is connected, create the demo pass again. It is stored in `rockys
 Prices in `data/content.js` are marked when the sources disagree or come from the unpublished 2025 draft. In particular:
 
 - Day pass is shown as **$15** (2025 draft). A 2023 interview said **$10**.
-- Week $30, monthly $40, auto-pay $30, discounted $28, tanning $12 and $75, boxing $70 / $55, key tag $5. Confirm before charging them.
+- Week $30, monthly $40, auto-pay $30, discounted $28, boxing $70 / $55 / $35 access, key tag $5.
 - "Boxing monthly access" at $35 was posted without a definition.
 - Weekend hours on the site follow Facebook (Saturday 6:00 AM – 7:00 PM, Sunday 6:00 AM – 6:00 PM). Some directories say 7:00 AM – 7:00 PM both days.
 - Holiday hours are "half days." The clock times were not published.
 - Boxing and Muay Thai are Monday / Wednesday / Friday. Start times were not published. SIZZLE is Tuesday and Thursday at 7:00 PM, 18+, with Kelsey.
 - Trainer bios, last names for Evan, Bobby, and Kelsey, and their photos.
 - Waiver text. The page is an obvious placeholder. Replace `waiver` in `data/content.js` and change `waiver.version` when you do.
-- Guest policy, gym age minimum, personal-training prices, and whether the powerlifting meet and summer camp still run.
+- Whether the summer youth camp dates for next year are set.
 - The next Rumble on the Rez date.
 - Email `rockquality@comcast.net` and whether `(508) 540-0018` is dead.
 - A logo file. The header mark is a temporary letter R, not the shirt art.
@@ -185,3 +185,52 @@ After the migration, these checks should fail with the anon key and succeed only
 - `POST /rest/v1/rockys_events` — rejected
 
 `POST /rest/v1/rockys_newsletter_signups` with an email should succeed.
+
+Also apply `supabase/migrations/20261208203000_remove_powerlifting_event.sql` and `supabase/migrations/20261208210000_rockys_members.sql`. The powerlifting delete is safe to run more than once: it deletes that row if it is still there, and the copy updates only touch the seeded ids.
+
+## 10. Optional member accounts
+
+My Rocky's (`account.html`) is optional. The public pages work with nobody signed in. The calorie calculator and boxing round timer on that page also work signed out; logs are stored only after sign-in.
+
+Apply `20261208210000_rockys_members.sql`, then deploy:
+
+```bash
+supabase functions deploy rockys-admin-members --no-verify-jwt
+supabase functions deploy rockys-create-demo-pass --no-verify-jwt
+supabase functions deploy rockys-square-webhook --no-verify-jwt
+```
+
+In the Supabase dashboard for the shared james-sites project (`oiousqgzqcjanikglkxl`):
+
+1. Authentication → URL configuration.
+2. Site URL: `https://platinum00001.github.io/rockys-gym/`
+3. Add these redirect URLs:
+   - `https://platinum00001.github.io/rockys-gym/`
+   - `https://platinum00001.github.io/rockys-gym/account.html`
+   - `http://127.0.0.1:8765/account.html` (local testing)
+
+### Google
+
+1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID → Web application.
+2. Authorized JavaScript origins: `https://platinum00001.github.io`
+3. Authorized redirect URI (this is Supabase, not the gym site): `https://oiousqgzqcjanikglkxl.supabase.co/auth/v1/callback`
+4. Copy the client ID and secret into Supabase → Authentication → Sign In / Providers → Google, and enable the provider.
+5. On the OAuth consent screen, add the scope for email and the app name Rocky's Gym.
+
+### Facebook
+
+1. developers.facebook.com → Create App → Consumer, or use an existing app.
+2. Add the Facebook Login product.
+3. Facebook Login → Settings → Valid OAuth Redirect URIs: `https://oiousqgzqcjanikglkxl.supabase.co/auth/v1/callback`
+4. Settings → Basic: App Domains `platinum00001.github.io`. Site URL `https://platinum00001.github.io/rockys-gym/`
+5. Copy the App ID and App Secret into Supabase → Authentication → Sign In / Providers → Facebook, and enable it.
+6. The app must be Live (or the tester Facebook accounts must be listed) before visitors can use the button.
+
+### Email magic link
+
+1. Supabase → Authentication → Sign In / Providers → Email → enable Email.
+2. Confirm the email template's link uses the Site URL above. The site sends people back to `https://platinum00001.github.io/rockys-gym/account.html`.
+
+Until those providers are enabled, the buttons are on the page and show the error Supabase returns. They do not block the rest of the site.
+
+Staff open `staff/members.html` with the same shared password, then download a CSV of names, emails, phones, goals, how they heard about the gym, and the news opt-in.

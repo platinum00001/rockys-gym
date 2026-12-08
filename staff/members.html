@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Members · Rocky's staff</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1b1e23">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body data-root=".." data-page="members">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <section id="member-login" class="card">
+          <h1>Members</h1>
+          <p>Same staff password as events and the day-pass scanner.</p>
+          <form id="member-login-form">
+            <label>Password <input id="member-password" type="password" autocomplete="current-password" required></label>
+            <button class="btn btn-sun" type="submit">Log in</button>
+            <p id="member-login-error" class="form-status is-error" role="alert"></p>
+          </form>
+        </section>
+        <section id="member-app" hidden>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-navy" id="export-csv">Download CSV</button>
+            <a href="admin.html">Events</a>
+            <button type="button" class="btn btn-outline ink" id="member-logout">Log out</button>
+          </div>
+          <h1>Member list</h1>
+          <p id="member-count"></p>
+          <div class="table-scroll">
+            <table class="hours" id="member-table">
+              <thead>
+                <tr>
+                  <th>Name</th><th>Email</th><th>Phone</th><th>Goals</th><th>Heard about</th><th>News opt-in</th><th>Joined</th><th>Last sign-in</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="../config.js"></script>
+  <script src="../data/content.js"></script>
+  <script src="../js/site.js"></script>
+  <script src="../js/forms.js"></script>
+  <script src="../nav.js"></script>
+  <script src="../js/staff-members.js"></script>
+</body>
+</html>
