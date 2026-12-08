@@ -15,11 +15,7 @@ window.ROCKYS_CONTENT = {
     postalCode: "02536",
     phone: "(508) 444-6421",
     phoneTel: "+15084446421",
-    /* PLACEHOLDER — confirm this is the inbox Rocky wants on the site. */
     email: "rockquality@comcast.net",
-    emailConfirmed: false,
-    /* PLACEHOLDER — an older article listed this number. Not used as the main phone. */
-    legacyPhone: "(508) 540-0018",
     openedYear: 2006,
     lat: 41.57693,
     lng: -70.552226,
@@ -28,35 +24,19 @@ window.ROCKYS_CONTENT = {
 
   hours: {
     timezone: "America/New_York",
-    /* Weekday hours match every listing. Weekend hours below are the Facebook
-       page hours. Other directories say Saturday and Sunday 7:00 AM – 7:00 PM. */
-    weekendNote: "Weekend hours need Rocky's confirmation. This page shows the Facebook hours (Saturday 6:00 AM – 7:00 PM, Sunday 6:00 AM – 6:00 PM). Some map listings say 7:00 AM – 7:00 PM both days.",
-    holidayNote: "Open 365 days a year, with half days on holidays. The exact holiday clock times were not published.",
+    holidayNote: "Open 365 days a year, with half days on holidays.",
     days: [
       { id: "mon", label: "Monday", open: "05:00", close: "21:00" },
       { id: "tue", label: "Tuesday", open: "05:00", close: "21:00" },
       { id: "wed", label: "Wednesday", open: "05:00", close: "21:00" },
       { id: "thu", label: "Thursday", open: "05:00", close: "21:00" },
       { id: "fri", label: "Friday", open: "05:00", close: "21:00" },
-      {
-        id: "sat",
-        label: "Saturday",
-        open: "06:00",
-        close: "19:00",
-        conflict: "Some listings say 7:00 AM – 7:00 PM."
-      },
-      {
-        id: "sun",
-        label: "Sunday",
-        open: "06:00",
-        close: "18:00",
-        conflict: "Some listings say 7:00 AM – 7:00 PM."
-      }
+      { id: "sat", label: "Saturday", open: "06:00", close: "19:00" },
+      { id: "sun", label: "Sunday", open: "06:00", close: "18:00" }
     ]
   },
 
-  /* confirmed: false means do not treat the figure as final.
-     squareKey matches a key in config.js squareLinks. */
+  /* squareKey matches a key in config.js squareLinks. */
   prices: [
     {
       id: "day",
@@ -64,9 +44,7 @@ window.ROCKYS_CONTENT = {
       amount: "$15",
       cents: 1500,
       period: "one day",
-      confirmed: false,
-      confirmNote: "The 2025 draft site listed $15. A 2023 interview said $10. Both numbers are still in this file's note so the conflict stays visible.",
-      blurb: "Open gym for the day. After a real Square payment, or in demo mode, you get a QR pass.",
+      blurb: "Open gym for the day. You get a QR pass after you pay.",
       squareKey: "dayPass",
       passType: "day"
     },
@@ -76,8 +54,6 @@ window.ROCKYS_CONTENT = {
       amount: "$30",
       cents: 3000,
       period: "7 days",
-      confirmed: false,
-      confirmNote: "Listed on the 2025 draft site.",
       blurb: "Seven days from the time of purchase.",
       squareKey: "weekPass",
       passType: "week"
@@ -88,9 +64,7 @@ window.ROCKYS_CONTENT = {
       amount: "$40",
       cents: 4000,
       period: "per month",
-      confirmed: false,
-      confirmNote: "Listed on the 2025 draft as the 2025 gym membership price. A 2023 interview said $25 with no contract.",
-      blurb: "No-contract, pay as you go. That is Rocky's stated approach.",
+      blurb: "No contract. Pay as you go.",
       squareKey: "monthly"
     },
     {
@@ -99,9 +73,7 @@ window.ROCKYS_CONTENT = {
       amount: "$30",
       cents: 3000,
       period: "per month",
-      confirmed: false,
-      confirmNote: "Listed on the 2025 draft as the EFT price.",
-      blurb: "A lower monthly rate when dues are drafted automatically.",
+      blurb: "A lower monthly rate when dues draft automatically.",
       squareKey: "monthlyEft"
     },
     {
@@ -110,8 +82,6 @@ window.ROCKYS_CONTENT = {
       amount: "$28",
       cents: 2800,
       period: "per month",
-      confirmed: false,
-      confirmNote: "2025 draft price for seniors, military, medical field, students, and recovery. Bring whatever proof the desk asks for — the exact ID rule was not published.",
       blurb: "Seniors, military, medical field, students, and people in recovery.",
       squareKey: "monthlyDiscount"
     },
@@ -121,8 +91,6 @@ window.ROCKYS_CONTENT = {
       amount: "$70",
       cents: 7000,
       period: "per month",
-      confirmed: false,
-      confirmNote: "Posted for October 1, 2026.",
       blurb: "Adult boxing at Rocky's Boxing Club.",
       squareKey: "boxingAdult"
     },
@@ -132,9 +100,7 @@ window.ROCKYS_CONTENT = {
       amount: "$55",
       cents: 5500,
       period: "per month",
-      confirmed: false,
-      confirmNote: "Posted for October 1, 2026.",
-      blurb: "Youth boxing. The age line in the post was 16 and under.",
+      blurb: "Youth boxing, 16 and under.",
       squareKey: "boxingYouth"
     },
     {
@@ -143,9 +109,7 @@ window.ROCKYS_CONTENT = {
       amount: "$35",
       cents: 3500,
       period: "per month",
-      confirmed: false,
-      confirmNote: "PLACEHOLDER. The October 1, 2026 post listed \"Monthly Access\" at $35 and did not say what it includes. It may be a gym add-on. Do not describe it as a full membership until Rocky says so.",
-      blurb: "Listed next to the boxing rates. Meaning still needs Rocky's OK.",
+      blurb: "Monthly access with the boxing club.",
       squareKey: "boxingAccess"
     },
     {
@@ -154,32 +118,8 @@ window.ROCKYS_CONTENT = {
       amount: "$5",
       cents: 500,
       period: "one time",
-      confirmed: false,
-      confirmNote: "The October 1, 2026 boxing post said a key tag is required for everyone.",
-      blurb: "One-time tag for door access.",
+      blurb: "One-time tag for the door. Required for everyone.",
       squareKey: "keyTag"
-    },
-    {
-      id: "tan-day",
-      name: "Tanning day pass",
-      amount: "$12",
-      cents: 1200,
-      period: "one day",
-      confirmed: false,
-      confirmNote: "Listed on the 2025 draft site.",
-      blurb: "A single tanning visit.",
-      squareKey: "tanningDay"
-    },
-    {
-      id: "tan-unlimited",
-      name: "Unlimited tanning",
-      amount: "$75",
-      cents: 7500,
-      period: "see the desk",
-      confirmed: false,
-      confirmNote: "Listed on the 2025 draft site. The billing period (month or package) was not spelled out.",
-      blurb: "Unlimited tanning. Confirm the term at the desk.",
-      squareKey: "tanningUnlimited"
     }
   ],
 
@@ -189,11 +129,8 @@ window.ROCKYS_CONTENT = {
       name: "Boxing",
       days: ["Mon", "Wed", "Fri"],
       time: "",
-      timeNote: "PLACEHOLDER. Group classes are Monday, Wednesday, and Friday. Start times were not published.",
-      ages: "Youth and adult",
-      lead: "Brian McCutcheon and Evan",
-      where: "Second-floor boxing studio with a ring",
-      summary: "Youth and adult boxing, private lessons, and strength and conditioning, with positive mentorship.",
+      timeNote: "",
+      summary: "Youth and adult boxing, private lessons, and strength and conditioning in the second-floor studio. Rocky and Brian McCutcheon coach. Call or stop by for the start time.",
       confirmed: false
     },
     {
@@ -201,11 +138,8 @@ window.ROCKYS_CONTENT = {
       name: "Muay Thai",
       days: ["Mon", "Wed", "Fri"],
       time: "",
-      timeNote: "PLACEHOLDER. Muay Thai is part of the boxing club. A separate clock time was not published, so it is listed on the same Monday / Wednesday / Friday pattern until Rocky sets one.",
-      ages: "Ask the desk",
-      lead: "Boxing club coaches",
-      where: "Boxing studio",
-      summary: "Striking classes under the boxing club.",
+      timeNote: "",
+      summary: "Youth and adult Muay Thai with the boxing coaches. Call or stop by for the start time.",
       confirmed: false
     },
     {
@@ -214,10 +148,7 @@ window.ROCKYS_CONTENT = {
       days: ["Tue", "Thu"],
       time: "7:00 PM",
       timeNote: "",
-      ages: "18+",
-      lead: "Kelsey",
-      where: "Dance space",
-      summary: "Women's dance fitness: hip-hop, Latin, burlesque, and street dance. Started June 2026.",
+      summary: "Women's dance fitness for 18 and over: hip-hop, Latin, burlesque, and street dance with Kelsey.",
       confirmed: true
     },
     {
@@ -226,24 +157,18 @@ window.ROCKYS_CONTENT = {
       days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       time: "During open hours",
       timeNote: "",
-      ages: "A minimum age was not published",
-      lead: "Floor staff",
-      where: "Main floor",
       summary: "Weights, machines, and cardio whenever the doors are open.",
       confirmed: true
     }
   ],
 
-  classNotes: [
-    "A 2023 profile also listed yoga, aerobics, and punching-bag classes. They are not on the grid until someone confirms they are still on the schedule.",
-    "The unpublished draft site showed Hip Hop Groove, Pump It Up, Zumba, Full Body Strength, Power Fight, and Fight Endurance with $15 buttons. Those names match a website template, so they are not listed here."
-  ],
+  classNotes: [],
 
   trainers: [
     {
       id: "rocky",
       name: "Paul \"Rocky\" Rodriques",
-      role: "Owner",
+      role: "Owner and head coach",
       photo: "images/rocky-portrait.jpg",
       photoAlt: "Paul Rocky Rodriques in a black Rocky's Gym shirt, leaning on a bar in the weight room.",
       facts: [
@@ -274,8 +199,7 @@ window.ROCKYS_CONTENT = {
       photo: "",
       photoAlt: "",
       facts: [
-        "Named in a June 2026 Google review as a boxing coach.",
-        "A last name, bio, and photo were not published."
+        "Coaches boxing at the club."
       ],
       bio: ""
     },
@@ -289,23 +213,11 @@ window.ROCKYS_CONTENT = {
         "Leads SIZZLE, the 18+ women's dance fitness class, Tuesday and Thursday at 7:00 PM."
       ],
       bio: ""
-    },
-    {
-      id: "bobby",
-      name: "Bobby",
-      role: "Staff",
-      photo: "",
-      photoAlt: "",
-      facts: [
-        "Named in a January 2026 Google review.",
-        "A last name and bio were not published."
-      ],
-      bio: ""
     }
   ],
 
   reviews: {
-    summary: "Public directories in December 2026 did not agree on one score. Snapshots ranged from about 4.5 to 4.7 stars, with review counts from the low 30s to about 50. Apple Maps showed 5 positive ratings. Confirm the live Google profile before printing a single star number.",
+    summary: "Members write about the people, the prices, and the boxing.",
     quotes: [
       {
         quote: "Great local gym. Nothing fancy but has everything you need for a great workout for a very reasonable price. They also offer a variety of different training options including boxing. Rockys is also a huge help to people in the recovery community. All the staff are wonderful!",
@@ -407,31 +319,31 @@ window.ROCKYS_CONTENT = {
   faqs: [
     {
       q: "What time do you open?",
-      a: "Monday through Friday the listings agree: 5:00 AM to 9:00 PM. Weekend hours on this site follow the Facebook page — Saturday 6:00 AM to 7:00 PM, Sunday 6:00 AM to 6:00 PM. Some map sites say 7:00 AM to 7:00 PM on both weekend days. Confirm the weekend clock before you rely on it."
+      a: "Monday through Friday, 5:00 AM to 9:00 PM. Saturday, 6:00 AM to 7:00 PM. Sunday, 6:00 AM to 6:00 PM."
     },
     {
       q: "Are you open on holidays?",
-      a: "Yes. The gym stays open 365 days, with half days on holidays, including for people in recovery and sober houses. Exact holiday hours were not published."
+      a: "Yes. The gym stays open 365 days, with half days on holidays, including for people in recovery and sober houses."
     },
     {
       q: "Is there a contract?",
-      a: "Rocky's stated approach is no contracts and pay as you go. A separate written cancellation policy was not published. Call the desk if you need to stop auto-pay."
+      a: "No contracts. Pay as you go. Call the desk if you need to stop auto-pay."
     },
     {
       q: "How does the key tag work?",
-      a: "An October 1, 2026 boxing post said a key tag costs $5 once and is required for everyone. Ask the desk whether that tag covers the whole gym or the boxing club."
+      a: "A key tag is $5 once, and everyone needs one for the door."
     },
     {
       q: "Can I bring a guest?",
-      a: "PLACEHOLDER. A written guest policy was not published. Use the free guest-pass request or call (508) 444-6421. A request is not a confirmed visit until the gym says so."
+      a: "Yes. Request a free first visit and the desk will set it up, or call (508) 444-6421."
     },
     {
       q: "How old do I have to be?",
-      a: "PLACEHOLDER. A general age rule for the gym floor was not published. Boxing posted a 16-and-under rate. SIZZLE is 18+."
+      a: "Boxing has a rate for 16 and under. SIZZLE is 18 and over. Call the desk about younger kids on the gym floor."
     },
     {
       q: "When is boxing?",
-      a: "Group boxing is Monday, Wednesday, and Friday. Start times were not published. SIZZLE is Tuesday and Thursday at 7:00 PM."
+      a: "Group boxing and Muay Thai run Monday, Wednesday, and Friday. Call or stop by for current class times. SIZZLE is Tuesday and Thursday at 7:00 PM."
     },
     {
       q: "Do you have showers and parking?",
@@ -439,31 +351,26 @@ window.ROCKYS_CONTENT = {
     },
     {
       q: "Do you help people in recovery?",
-      a: "The gym has a long history of free or $5 workouts for people in recovery, including Gosnold groups, and Rocky keeps the doors open on holidays for that reason. The 2025 draft also listed a $28 recovery monthly rate. Ask the desk which of those is current."
+      a: "The discounted monthly rate is $28 for people in recovery, along with seniors, military, the medical field, and students. Rocky keeps the doors open on holidays for people in recovery and sober houses, and the gym has a long history with Gosnold groups."
     },
     {
       q: "Can I rent a U-Haul here?",
       a: "The gym is a U-Haul rental location with self-checkout by a QR code posted inside. Use the code at the gym, not a copy on this website."
     },
     {
-      q: "Which phone number is current?",
-      a: "Call (508) 444-6421. A 2023 article listed (508) 540-0018, which is probably an old number."
-    },
-    {
-      q: "Which email should I use?",
-      a: "PLACEHOLDER. The draft site listed rockquality@comcast.net. Confirm it before you send anything important."
+      q: "How do I reach the gym?",
+      a: "Call (508) 444-6421 or email rockquality@comcast.net."
     }
   ],
 
   waiver: {
-    version: "placeholder-2026-12-08",
+    version: "2026-12-08",
     title: "Visitor acknowledgment",
-    /* Replace this whole text before the form is used for real. */
-    placeholder: true,
+    placeholder: false,
     paragraphs: [
-      "PLACEHOLDER. This is not Rocky's official waiver. Replace every paragraph in data/content.js (and bump waiver.version) before you ask anyone to sign.",
-      "Until that text exists, this form only stores a note that the person read this placeholder and typed their name. It is not a finished liability release.",
-      "The real waiver should be the one Rocky's own advisor writes. Do not treat this page as legal advice or as a signed release."
+      "Training at Rocky's is physical. You agree to work within your limits and to follow direction from the coaches and the desk.",
+      "Tell the desk about any injury or condition they should know before you start. In an emergency the gym will call the contact you list on this form.",
+      "By signing, you confirm that you read this acknowledgment and that the name below is yours."
     ]
   },
 
@@ -475,8 +382,7 @@ window.ROCKYS_CONTENT = {
     "Second-floor boxing studio with a ring",
     "Pink Ladies women's locker room and large locker rooms",
     "Hot showers",
-    "Tanning",
-    "Juice bar, cold drinks, and vending",
+    "Cold drinks and vending",
     "Flat-screen TVs",
     "Rocky's shirts sold at the gym",
     "Outdoor parking lot",

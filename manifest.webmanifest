@@ -1,0 +1,14 @@
+{
+  "name": "Rocky's Gym & Fitness",
+  "short_name": "Rocky's",
+  "description": "Schedule, passes, and training log for Rocky's Gym in East Falmouth.",
+  "start_url": "./account.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1e23",
+  "theme_color": "#1b1e23",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -70,7 +70,8 @@ Deno.serve(async (req) => {
     amount_cents: Number.isFinite(cents) ? cents : null,
     status: "paid",
     purchased_at: when.toISOString(),
-    expires_at: computeExpiry(when, passType).toISOString()
+    expires_at: computeExpiry(when, passType).toISOString(),
+    user_id: null as string | null
   };
 
   try {
@@ -81,6 +82,14 @@ Deno.serve(async (req) => {
       .eq("square_payment_id", squarePaymentId)
       .maybeSingle();
     if (existing) return json({ ok: true, duplicate: true });
+    if (row.buyer_email) {
+      const { data: member } = await admin
+        .from("rockys_members")
+        .select("id")
+        .eq("email", String(row.buyer_email).toLowerCase())
+        .maybeSingle();
+      if (member?.id) row.user_id = member.id;
+    }
     const { error } = await admin.from("rockys_day_passes").insert(row);
     if (error) {
       console.error("rockys-square-webhook insert", error.code);

@@ -19,12 +19,22 @@
       "</article>";
   }
 
+  function calendarButtons(event) {
+    if (!event.starts_at) return "";
+    var start = new Date(event.starts_at).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    var endDate = event.ends_at ? new Date(event.ends_at) : new Date(new Date(event.starts_at).getTime() + 3600000);
+    var end = endDate.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    var google = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
+      encodeURIComponent(event.title) + "&dates=" + start + "/" + end +
+      "&location=" + encodeURIComponent(event.location || "610 East Falmouth Highway, East Falmouth, MA");
+    return '<a class="btn btn-outline ink" href="' + google + '" target="_blank" rel="noopener noreferrer">Google Calendar</a>';
+  }
+
   function sourceNote(loaded) {
-    if (loaded.source !== "fallback") return "";
-    if (loaded.reason === "unconfigured") {
-      return "Showing the backup event list. Live posts from the staff page appear here after Supabase is connected.";
+    if (loaded.source === "fallback" && loaded.reason === "error") {
+      return "Showing the saved event list while the live calendar reconnects.";
     }
-    return "The live event list did not answer. Showing the backup list saved with the site.";
+    return "";
   }
 
   async function renderList() {
@@ -89,9 +99,9 @@
       var recapImg = event.recap_image_url
         ? '<img src="' + esc(event.recap_image_url) + '" alt="Recap photo from ' + esc(event.title) + '">'
         : "";
-      var recap = past
+      var recap = past && (event.recap || event.recap_image_url)
         ? '<section class="card recap"><h2>Photo recap</h2>' +
-          (event.recap ? "<p>" + esc(event.recap) + "</p>" : "<p>No recap written yet.</p>") +
+          (event.recap ? "<p>" + esc(event.recap) + "</p>" : "") +
           recapImg + "</section>"
         : "";
       var ticket = event.rsvp_url
@@ -104,7 +114,36 @@
         (event.location ? "<p>" + esc(event.location) + "</p>" : "") +
         (event.price_note ? "<p class=\"price-note\">" + esc(event.price_note) + "</p>" : "") +
         "<p>" + esc(event.description || "") + "</p>" +
-        ticket + recap;
+        ticket +
+        '<div class="hero-actions" id="event-actions"></div>' +
+        recap;
+      var actions = document.getElementById("event-actions");
+      if (actions && !past) {
+        actions.innerHTML =
+          '<button type="button" class="btn btn-navy" id="save-event">Save event</button>' +
+          calendarButtons(event);
+        var save = document.getElementById("save-event");
+        save.addEventListener("click", async function () {
+          if (!window.RockysAuth || !window.RockysAuth.user()) {
+            location.href = site().pageUrl("account.html");
+            return;
+          }
+          var result = await window.RockysAuth.rest("rockys_saved_items?on_conflict=user_id,kind,item_key", {
+            method: "POST",
+            prefer: "resolution=merge-duplicates,return=minimal",
+            body: {
+              user_id: window.RockysAuth.user().id,
+              kind: "event",
+              item_key: event.id,
+              title: event.title,
+              starts_at: event.starts_at,
+              ends_at: event.ends_at,
+              location: event.location || ""
+            }
+          });
+          save.textContent = result.ok ? "Saved" : "Could not save";
+        });
+      }
       var form = document.getElementById("rsvp-form");
       if (form) {
         form.hidden = false;

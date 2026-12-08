@@ -41,7 +41,7 @@
 
   function formatWhen(event, timeZone) {
     var zone = timeZone || "America/New_York";
-    if (!event.starts_at) return event.schedule_note || "Date to be announced";
+    if (!event.starts_at) return event.schedule_note || "See the desk for the date.";
     var start = new Date(event.starts_at);
     var dateFmt = new Intl.DateTimeFormat("en-US", {
       timeZone: zone,

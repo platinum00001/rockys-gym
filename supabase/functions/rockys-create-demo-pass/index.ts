@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Email is required" }, 400);
 
   const purchased = new Date();
-  const row = {
+  const row: Record<string, unknown> = {
     token: randomToken(),
     pass_type: passType,
     buyer_name: name,
@@ -42,6 +42,12 @@ Deno.serve(async (req) => {
 
   try {
     const admin = adminClient();
+    const header = req.headers.get("Authorization") || "";
+    const jwt = header.replace(/^Bearer\s+/i, "");
+    if (jwt.split(".").length === 3) {
+      const { data: userData } = await admin.auth.getUser(jwt);
+      if (userData.user) row.user_id = userData.user.id;
+    }
     const { data, error } = await admin
       .from("rockys_day_passes")
       .insert(row)

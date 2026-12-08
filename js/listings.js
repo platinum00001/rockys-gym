@@ -13,21 +13,13 @@
       var when = item.time
         ? esc(item.days.join(", ") + " · " + item.time)
         : esc(item.days.join(", "));
-      var timeNote = item.timeNote
-        ? '<p class="needs-detail"><span>Needs a detail from Rocky</span> ' + esc(item.timeNote) + "</p>"
-        : "";
       return '<article class="card class-card">' +
         "<header><h2>" + esc(item.name) + "</h2><p class=\"when\">" + when + "</p></header>" +
         "<p>" + esc(item.summary) + "</p>" +
-        "<ul><li>Ages: " + esc(item.ages) + "</li><li>Lead: " + esc(item.lead) + "</li><li>Where: " + esc(item.where) + "</li></ul>" +
-        timeNote +
+        '<p><button type="button" class="btn btn-navy" data-save-class="' + esc(item.id) + '" data-save-title="' + esc(item.name) + '">Save class</button></p>' +
         "</article>";
     }).join("");
-    var notes = (content.classNotes || []).map(function (note) {
-      return '<li class="needs-detail"><span>Not on the schedule</span> ' + esc(note) + "</li>";
-    }).join("");
-    root.innerHTML = '<div class="stack">' + cards + "</div>" +
-      (notes ? '<ul class="plain-list class-notes">' + notes + "</ul>" : "");
+    root.innerHTML = '<div class="stack">' + cards + '</div><p id="save-note" class="fine" role="status"></p>';
   }
 
   function renderTrainers() {
@@ -36,13 +28,11 @@
     root.innerHTML = (site().content().trainers || []).map(function (person) {
       var photo = person.photo
         ? '<img src="' + site().pageUrl(person.photo) + '" alt="' + esc(person.photoAlt) + '" width="640" height="800">'
-        : '<div class="photo-missing" role="img" aria-label="Photo not published yet">Photo coming from Rocky</div>';
+        : "";
       var facts = (person.facts || []).map(function (fact) {
         return "<li>" + esc(fact) + "</li>";
       }).join("");
-      var bio = person.bio
-        ? "<p>" + esc(person.bio) + "</p>"
-        : '<p class="needs-detail"><span>Needs a detail from Rocky</span> A bio and certifications were not published. Add them in data/content.js.</p>';
+      var bio = person.bio ? "<p>" + esc(person.bio) + "</p>" : "";
       return '<article class="person card">' + photo +
         "<div><h2>" + esc(person.name) + "</h2><p class=\"role\">" + esc(person.role) + "</p>" +
         bio + "<ul>" + facts + "</ul></div></article>";
@@ -97,17 +87,15 @@
   }
 
   function priceCard(item) {
-    var note = item.confirmed ? "" :
-      '<p class="needs-detail"><span>Confirm before checkout</span> ' + esc(item.confirmNote) + "</p>";
     var cfg = site().config();
     var href = item.squareKey ? (cfg.squareLinks || {})[item.squareKey] : "";
     var pay = href
       ? '<a class="btn btn-navy" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">Pay with Square</a>'
-      : '<p class="fine">Online card link not set yet. Pay at the gym, or add the Square link in config.js.</p>';
+      : '<p class="fine">Pay at the gym. Cards are accepted at the desk.</p>';
     return '<article class="card price-card" id="price-' + esc(item.id) + '">' +
       "<h2>" + esc(item.name) + "</h2>" +
       '<p class="amount">' + esc(item.amount) + ' <small>' + esc(item.period) + "</small></p>" +
-      "<p>" + esc(item.blurb) + "</p>" + note + pay + "</article>";
+      "<p>" + esc(item.blurb) + "</p>" + pay + "</article>";
   }
 
   function renderPrices() {
@@ -136,10 +124,7 @@
     var root = mount("waiver-copy");
     if (!root) return;
     var waiver = site().content().waiver || { paragraphs: [] };
-    var banner = waiver.placeholder
-      ? '<p class="needs-detail"><span>Placeholder</span> Replace this text in data/content.js before anyone signs for real. Version ' + esc(waiver.version) + ".</p>"
-      : "";
-    root.innerHTML = banner + (waiver.paragraphs || []).map(function (p) {
+    root.innerHTML = (waiver.paragraphs || []).map(function (p) {
       return "<p>" + esc(p) + "</p>";
     }).join("");
   }

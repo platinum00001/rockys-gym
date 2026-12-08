@@ -17,7 +17,9 @@
     { id: "faq", href: "faq.html", label: "FAQ" },
     { id: "guest", href: "guest-pass.html", label: "Guest pass" },
     { id: "waiver", href: "waiver.html", label: "Waiver" },
-    { id: "contact", href: "contact.html", label: "Contact" }
+    { id: "contact", href: "contact.html", label: "Contact" },
+    { id: "account", href: "account.html", label: "My Rocky's" },
+    { id: "privacy", href: "privacy.html", label: "Privacy" }
   ];
 
   function site() { return window.RockysSite; }
@@ -37,7 +39,6 @@
     header.innerHTML =
       '<div class="wrap header-bar">' +
         '<a class="brand" href="' + site().pageUrl("index.html") + '">' +
-          '<span class="brand-mark">R</span>' +
           '<span><strong>Rocky\'s</strong><small>Gym &amp; Fitness</small></span>' +
         "</a>" +
         '<nav class="desk-nav" aria-label="Primary">' +
@@ -49,10 +50,12 @@
             "</div>" +
           "</details>" +
         "</nav>" +
+        socialHtml("header-social") +
         '<a class="btn btn-sun header-cta" href="' + site().pageUrl("memberships.html") + '">Day pass</a>' +
         '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-panel">Menu</button>' +
       "</div>" +
       '<div id="mobile-panel" class="mobile-panel" hidden>' +
+        socialHtml("panel-social") +
         '<nav aria-label="Mobile">' +
           PRIMARY.concat(MORE).map(function (item) { return link(item, current); }).join("") +
         "</nav>" +
@@ -92,13 +95,25 @@
     header.dataset.ready = "1";
   }
 
-  function socialLinks() {
+  var SOCIALS = [
+    ["facebook", "facebookUrl", "Facebook", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4V10c0-.6.4-1 1-1z"/></svg>'],
+    ["instagram", "instagramUrl", "Instagram", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 4.5A4.5 4.5 0 1 0 16.5 12 4.5 4.5 0 0 0 12 7.5zm6.2-.9a1.1 1.1 0 1 0 1.1 1.1 1.1 1.1 0 0 0-1.1-1.1zM12 9.2A2.8 2.8 0 1 1 9.2 12 2.8 2.8 0 0 1 12 9.2z"/></svg>'],
+    ["tiktok", "tiktokUrl", "TikTok", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 3h2.2a5 5 0 0 0 3.3 3.2V8a7 7 0 0 1-3.3-1v6.4a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v2.3a3.3 3.3 0 1 0 2.3 3.1V3z"/></svg>'],
+    ["youtube", "youtubeUrl", "YouTube", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 12.2s0-3.2-.4-4.6a3 3 0 0 0-2.1-2.1C18.9 5 12 5 12 5s-6.9 0-8.5.5a3 3 0 0 0-2.1 2.1C1 9 1 12.2 1 12.2s0 3.2.4 4.6a3 3 0 0 0 2.1 2.1C5.1 19.4 12 19.4 12 19.4s6.9 0 8.5-.5a3 3 0 0 0 2.1-2.1c.4-1.4.4-4.6.4-4.6zM9.8 15.5v-6.6l6.2 3.3z"/></svg>']
+  ];
+
+  function socialItems() {
     var cfg = site().config();
-    var parts = [];
-    if (cfg.facebookUrl) parts.push('<a href="' + cfg.facebookUrl + '" rel="noopener noreferrer">Facebook</a>');
-    if (cfg.instagramUrl) parts.push('<a href="' + cfg.instagramUrl + '" rel="noopener noreferrer">Instagram</a>');
-    if (cfg.tiktokUrl) parts.push('<a href="' + cfg.tiktokUrl + '" rel="noopener noreferrer">TikTok</a>');
-    return parts.join("");
+    return SOCIALS.filter(function (row) { return cfg[row[1]]; }).map(function (row) {
+      return '<a class="social-link" href="' + cfg[row[1]] + '" rel="noopener noreferrer">' +
+        row[3] + '<span>' + row[2] + "</span></a>";
+    }).join("");
+  }
+
+  function socialHtml(className) {
+    var items = socialItems();
+    if (!items) return "";
+    return '<div class="' + className + '" aria-label="Social media">' + items + "</div>";
   }
 
   function reviewHref() {
@@ -139,7 +154,7 @@
             '<button class="btn btn-sun" type="submit">Sign up</button>' +
             '<p class="form-status" role="status"></p>' +
           "</form>" +
-          '<p class="socials">' + socialLinks() + "</p>" +
+          (socialItems() ? '<h2>Follow us</h2><div class="socials">' + socialItems() + "</div>" : "") +
           '<p><a href="' + reviewHref() + '" rel="noopener noreferrer">' +
             (cfg.googleReviewUrl ? "Leave a Google review" : "Find Rocky's on Google") +
           "</a></p>" +
@@ -149,8 +164,22 @@
     if (window.RockysForms) window.RockysForms.bindAll(footer);
   }
 
+  function installApp() {
+    if (!document.querySelector('link[rel="manifest"]')) {
+      var link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = site().pageUrl("manifest.webmanifest");
+      document.head.appendChild(link);
+    }
+    var root = document.body.dataset.root || ".";
+    if ((root === "." || root === "./") && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register(site().pageUrl("sw.js")).catch(function () {});
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     renderHeader();
     renderFooter();
+    installApp();
   });
 })();

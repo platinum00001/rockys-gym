@@ -16,9 +16,11 @@
     var dayLink = squareHref("dayPass");
     var weekLink = squareHref("weekPass");
     if (!site().config().demoMode && demoButton) demoButton.hidden = true;
+    var squareButton = form.querySelector("[data-pay='square']");
+    if (squareButton && !dayLink && !weekLink) squareButton.hidden = true;
     if (note && window.RockysExpiry) {
       note.textContent = window.RockysExpiry.dayPassSentence(site().config().passExpiryRule) +
-        " A week pass lasts 7 days. Demo mode is " + (site().config().demoMode ? "on, so you can try a pass without paying." : "off.");
+        " A week pass lasts 7 days.";
     }
 
     form.addEventListener("submit", async function (event) {
@@ -33,7 +35,7 @@
       if (submitter && submitter.dataset.pay === "square") {
         var href = passType === "week" ? weekLink : dayLink;
         if (!href) {
-          note.textContent = "The Square link for that pass is still empty in config.js.";
+          note.textContent = "Pay at the gym. Cards are accepted at the desk.";
           return;
         }
         sessionStorage.setItem("rockys_checkout_draft", JSON.stringify({
@@ -46,7 +48,7 @@
         return;
       }
       if (demoButton) demoButton.disabled = true;
-      note.textContent = "Making the demo pass…";
+      note.textContent = "Making your pass…";
       try {
         var result = await window.RockysPasses.createDemoPass({
           buyer_name: String(data.get("name") || ""),

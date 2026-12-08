@@ -38,9 +38,7 @@ window.ROCKYS_CONFIG = {
     boxingAdult: "",
     boxingYouth: "",
     boxingAccess: "",
-    keyTag: "",
-    tanningDay: "",
-    tanningUnlimited: ""
+    keyTag: ""
   },
 
   /* PLACEHOLDER. Paste the Google review URL when you have it.
@@ -49,9 +47,10 @@ window.ROCKYS_CONFIG = {
 
   facebookUrl: "https://www.facebook.com/2285544568377696",
 
-  /* No official account was found. Leave "" until one exists. */
+  /* Leave "" until an account exists. Empty links are not shown. */
   instagramUrl: "",
   tiktokUrl: "",
+  youtubeUrl: "",
 
   maps: {
     google: "https://www.google.com/maps/search/?api=1&query=610+East+Falmouth+Highway%2C+East+Falmouth%2C+MA+02536",

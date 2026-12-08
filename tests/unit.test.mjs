@@ -59,6 +59,12 @@ for (const event of backup) {
   assert.ok(sql.includes(event.id), event.id);
   assert.ok(sql.includes(event.title), event.title);
 }
+assert.equal(backup.some((event) => /randy peters/i.test(event.title)), false);
+assert.equal(sql.includes("Randy Peters"), false);
+const cleanup = fs.readFileSync(new URL("../supabase/migrations/20261208203000_remove_powerlifting_event.sql", import.meta.url), "utf8");
+assert.ok(cleanup.includes("66666666-6666-4666-8666-666666666666"));
+const content = fs.readFileSync(new URL("../data/content.js", import.meta.url), "utf8");
+assert.equal(/tanning/i.test(content), false);
 
 const banned = [];
 function walk(dir) {
@@ -75,5 +81,14 @@ function walk(dir) {
 }
 walk(new URL("..", import.meta.url).pathname);
 assert.deepEqual(banned, []);
+
+const tools = require("../js/tools.js");
+const plan = tools.tdee({ sex: "male", age: 40, weightLb: 180, heightIn: 70, activity: 1.2, goal: "maintain" });
+assert.ok(plan.bmr > 1000 && plan.calories > plan.bmr);
+assert.equal(tools.bmi(180, 70) > 20, true);
+const home = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+assert.equal(home.includes("home-events"), false);
+assert.equal(home.includes("See upcoming events"), true);
+assert.equal(/tanning/i.test(home), false);
 
 console.log("unit tests ok");

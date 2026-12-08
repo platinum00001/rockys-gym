@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Memberships and day passes · Rocky's Gym</title>
-  <meta name="description" content="Day passes, week passes, monthly dues, boxing rates, tanning, and the key tag at Rocky's Gym &amp; Fitness.">
+  <meta name="description" content="Day passes, week passes, monthly dues, boxing rates, and the key tag at Rocky's Gym &amp; Fitness.">
   <meta name="theme-color" content="#1b1e23">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://platinum00001.github.io/rockys-gym/memberships.html">
@@ -25,7 +25,7 @@
       <div class="wrap">
         <p class="eyebrow">Pay as you go</p>
         <h1>Memberships</h1>
-        <p class="lede">No contracts. Cards are accepted at the desk. Online links use Square and stay off until each link is pasted into config.js.</p>
+        <p class="lede">No contracts. Cards are accepted at the desk.</p>
         <p data-expiry-rule></p>
       </div>
     </section>
@@ -41,7 +41,7 @@
             <label><input type="radio" name="pass_type" value="week"> Week pass</label>
           </fieldset>
           <div class="hero-actions">
-            <button class="btn btn-sun" id="demo-pass" type="submit">Create a demo pass</button>
+            <button class="btn btn-outline" id="demo-pass" type="submit" style="color:#1b1e23;border-color:#1b1e23">Preview a QR pass</button>
             <button class="btn btn-navy" type="submit" data-pay="square">Pay with Square</button>
           </div>
           <p id="checkout-note" class="fine"></p>
@@ -52,7 +52,7 @@
       <div class="wrap">
         <h2>The board</h2>
         <div class="price-grid" id="price-root"></div>
-        <p class="fine">Personal training prices were not published. <a href="trainers.html#book">Ask for a session</a>. A guest visit is a request, not a charge: <a href="guest-pass.html">free guest pass</a>.</p>
+        <p class="fine"><a href="trainers.html#book">Book a training session</a> or bring a friend on a <a href="guest-pass.html">free guest pass</a>.</p>
       </div>
     </section>
   </main>
@@ -62,6 +62,7 @@
   <script src="js/expiry.js"></script>
   <script src="js/site.js"></script>
   <script src="js/passes.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/forms.js"></script>
   <script src="nav.js"></script>
   <script src="js/listings.js"></script>
