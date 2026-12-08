@@ -1,0 +1,21 @@
+# Function gateway settings for Rocky's Gym.
+# Replace project_id when you link the Supabase project.
+# These functions authenticate themselves:
+#   square-webhook  — Square HMAC signature
+#   verify-pass     — unguessable pass token, or staff session for check-in
+#   create-demo-pass — DEMO_MODE secret must be the string true
+#   admin-events    — STAFF_PASSWORD secret and a signed session
+
+project_id = "YOUR_PROJECT_REF"
+
+[functions.square-webhook]
+verify_jwt = false
+
+[functions.verify-pass]
+verify_jwt = false
+
+[functions.create-demo-pass]
+verify_jwt = false
+
+[functions.admin-events]
+verify_jwt = false

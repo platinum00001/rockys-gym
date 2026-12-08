@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Events · Rocky's Gym</title>
+  <meta name="description" content="Upcoming and past events at Rocky's Gym &amp; Fitness, including Rumble on the Rez and fight nights.">
+  <meta name="theme-color" content="#1b1e23">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://platinum00001.github.io/rockys-gym/events.html">
+  <meta property="og:title" content="Events at Rocky's">
+  <meta property="og:description" content="Rumble on the Rez, fight nights, and whatever the desk posts next.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://platinum00001.github.io/rockys-gym/images/storefront-awning.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-root="." data-page="events">
+  <a class="skip" href="#main">Skip to content</a>
+  <header id="site-header"></header>
+  <main id="main">
+    <section class="section">
+      <div class="wrap">
+        <p class="eyebrow">Calendar</p>
+        <h1>Events</h1>
+        <p class="lede">Staff post these from the <a href="staff/admin.html">staff login</a>. An event moves to Past on its own after the end time.</p>
+        <div class="tabs" role="tablist" aria-label="Event lists">
+          <button type="button" role="tab" id="tab-upcoming" data-tab="upcoming" aria-selected="true" aria-controls="panel-upcoming">Upcoming</button>
+          <button type="button" role="tab" id="tab-past" data-tab="past" aria-selected="false" tabindex="-1" aria-controls="panel-past">Past events</button>
+        </div>
+        <p id="event-source" class="fine"></p>
+        <div id="event-lists" class="stack"></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="config.js"></script>
+  <script src="data/content.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/forms.js"></script>
+  <script src="nav.js"></script>
+  <script src="js/events-page.js"></script>
+</body>
+</html>
