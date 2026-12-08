@@ -280,6 +280,13 @@ window.ROCKYS_CONTENT = {
 
   gallery: [
     {
+      src: "images/rockys-logo.jpg",
+      width: 1200,
+      height: 1256,
+      alt: "Rocky's Gym & Fitness logo",
+      caption: "Rocky's Gym & Fitness."
+    },
+    {
       src: "images/gym-floor.jpg",
       width: 1495,
       height: 640,
