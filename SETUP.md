@@ -193,7 +193,7 @@ Also apply these migrations, in order:
 - `supabase/migrations/20261208220000_rockys_macro_plans.sql`
 - `supabase/migrations/20261208221000_rockys_day_pass_read.sql`
 
-The last one replaces the day-pass read rule. A member sees a pass when `user_id` is their account (set when they create or buy a pass while signed in), or when the pass email matches theirs and the login token shows a confirmed email (`email_confirmed_at` or `email_verified`). An unconfirmed email match no longer lists someone else's pass. The powerlifting delete is safe to run more than once: it deletes that row if it is still there, and the copy updates only touch the seeded ids.
+The last one replaces the day-pass read rule. A member sees a pass when `user_id` is their account (set when they create or buy a pass while signed in), or when the pass email matches their account email and Supabase Auth has confirmed that email (`auth.users.email_confirmed_at`, read through the `rockys_auth_confirmed_email()` helper). `user_metadata` is not trusted, because members can edit it. An unconfirmed email match no longer lists someone else's pass. The powerlifting delete is safe to run more than once: it deletes that row if it is still there, and the copy updates only touch the seeded ids.
 
 ## 10. Optional member accounts
 
