@@ -83,8 +83,21 @@ walk(new URL("..", import.meta.url).pathname);
 assert.deepEqual(banned, []);
 
 const tools = require("../js/tools.js");
-const plan = tools.tdee({ sex: "male", age: 40, weightLb: 180, heightIn: 70, activity: 1.2, goal: "maintain" });
-assert.ok(plan.bmr > 1000 && plan.calories > plan.bmr);
+const plan = tools.macroPlan({
+  sex: "male", age: 40, weightLb: 180, heightIn: 70, activity: 1.55,
+  goal: "lean-bulk", proteinPerLb: 1, carbPercent: 60, meals: 4, trainingDays: 4
+});
+assert.equal(plan.training.protein, 180);
+assert.equal(plan.weeklyLb, 0.5);
+assert.equal(plan.training.meals.length, 4);
+assert.ok(plan.training.calories > plan.rest.calories);
+assert.equal(plan.fatPercent, 40);
+const shred = tools.macroPlan({
+  sex: "male", age: 30, weightLb: 200, heightIn: 72, activity: 1.55,
+  goal: "shred", proteinPerLb: 1.2, carbPercent: 40, meals: 5, trainingDays: 5
+});
+assert.equal(shred.weeklyLb, -1.5);
+assert.equal(shred.training.meals.length, 5);
 assert.equal(tools.bmi(180, 70) > 20, true);
 const home = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 assert.equal(home.includes("home-events"), false);

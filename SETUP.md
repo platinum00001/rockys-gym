@@ -186,7 +186,14 @@ After the migration, these checks should fail with the anon key and succeed only
 
 `POST /rest/v1/rockys_newsletter_signups` with an email should succeed.
 
-Also apply `supabase/migrations/20261208203000_remove_powerlifting_event.sql` and `supabase/migrations/20261208210000_rockys_members.sql`. The powerlifting delete is safe to run more than once: it deletes that row if it is still there, and the copy updates only touch the seeded ids.
+Also apply these migrations, in order:
+
+- `supabase/migrations/20261208203000_remove_powerlifting_event.sql`
+- `supabase/migrations/20261208210000_rockys_members.sql`
+- `supabase/migrations/20261208220000_rockys_macro_plans.sql`
+- `supabase/migrations/20261208221000_rockys_day_pass_read.sql`
+
+The last one replaces the day-pass read rule. A member sees a pass when `user_id` is their account (set when they create or buy a pass while signed in), or when the pass email matches theirs and the login token shows a confirmed email (`email_confirmed_at` or `email_verified`). An unconfirmed email match no longer lists someone else's pass. The powerlifting delete is safe to run more than once: it deletes that row if it is still there, and the copy updates only touch the seeded ids.
 
 ## 10. Optional member accounts
 
