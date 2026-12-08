@@ -22,7 +22,7 @@
   }
 
   async function login(password) {
-    var res = await fetch(site().supabaseBase() + "/functions/v1/admin-events", {
+    var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-admin-events", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -81,7 +81,7 @@
   }
 
   async function staffLookup(token, action) {
-    var res = await fetch(site().supabaseBase() + "/functions/v1/verify-pass", {
+    var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-verify-pass", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -69,7 +69,7 @@ function walk(dir) {
     if (stat.isDirectory()) walk(full);
     else if (/\.(js|html|css|json)$/.test(name) && !full.includes("/supabase/")) {
       const text = fs.readFileSync(full, "utf8");
-      if (text.includes("STAFF_PASSWORD")) banned.push(full);
+      if (text.includes("ROCKYS_STAFF_PASSWORD")) banned.push(full);
     }
   }
 }

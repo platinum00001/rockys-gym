@@ -8,18 +8,18 @@ window.ROCKYS_CONFIG = {
      PLACEHOLDER if you use a custom domain instead of GitHub Pages. */
   siteUrl: "https://platinum00001.github.io/rockys-gym",
 
-  /* PLACEHOLDER until the Supabase project exists. */
-  supabaseUrl: "https://YOUR_PROJECT.supabase.co",
+  /* Shared james-sites Supabase project. Gym objects are prefixed rockys_. */
+  supabaseUrl: "https://oiousqgzqcjanikglkxl.supabase.co",
 
-  /* Anon or publishable key. PLACEHOLDER. Never put the service role key here. */
-  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY",
+  /* Public anon key (safe to publish; RLS protects the data). Never put the service role key here. */
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pb3VzcWd6cWNqYW5pa2dsa3hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzMTI3NjEsImV4cCI6MjEwNzg4ODc2MX0.1xcTKCcgQPs5Xw-P_Rxq3rj9k3BdewGTElYZTMVsqIE",
 
   /* true lets the day-pass QR flow run in this browser without a card charge.
-     Set to false before launch, and set the DEMO_MODE function secret to false. */
+     Set to false before launch, and set the ROCKYS_DEMO_MODE function secret to false. */
   demoMode: true,
 
   /* "24h" or "end_of_business_day".
-     Must match the PASS_EXPIRY_RULE Edge Function secret.
+     Must match the ROCKYS_PASS_EXPIRY_RULE Edge Function secret.
      24h = expires 24 hours after purchase.
      end_of_business_day = expires at that day's closing time
      (or the next closing time if the pass is bought after close).
@@ -28,7 +28,7 @@ window.ROCKYS_CONFIG = {
 
   /* Square Payment Link URLs. Leave "" until Rocky's Square account exists.
      Each one opens in a new tab. Day and week links should charge the same
-     cents as DAY_PASS_CENTS and WEEK_PASS_CENTS (see SETUP.md). */
+     cents as ROCKYS_DAY_PASS_CENTS and ROCKYS_WEEK_PASS_CENTS (see SETUP.md). */
   squareLinks: {
     dayPass: "",
     weekPass: "",

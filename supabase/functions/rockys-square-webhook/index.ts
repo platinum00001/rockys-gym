@@ -22,8 +22,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   const raw = await req.text();
   const signature = req.headers.get("x-square-hmacsha256-signature") || "";
-  const key = Deno.env.get("SQUARE_WEBHOOK_SIGNATURE_KEY") || "";
-  const notificationUrl = Deno.env.get("SQUARE_WEBHOOK_NOTIFICATION_URL") || "";
+  const key = Deno.env.get("ROCKYS_SQUARE_WEBHOOK_SIGNATURE_KEY") || "";
+  const notificationUrl = Deno.env.get("ROCKYS_SQUARE_WEBHOOK_NOTIFICATION_URL") || "";
   const valid = await verifySquareSignature(raw, signature, key, notificationUrl);
   if (!valid) return json({ error: "Invalid signature" }, 403);
 
@@ -46,8 +46,8 @@ Deno.serve(async (req) => {
   const cents = Number(amount?.amount);
   if (amount?.currency && amount.currency !== "USD") return json({ ignored: true, reason: "currency" });
 
-  const dayCents = Number(Deno.env.get("DAY_PASS_CENTS") || "1500");
-  const weekCents = Number(Deno.env.get("WEEK_PASS_CENTS") || "3000");
+  const dayCents = Number(Deno.env.get("ROCKYS_DAY_PASS_CENTS") || "1500");
+  const weekCents = Number(Deno.env.get("ROCKYS_WEEK_PASS_CENTS") || "3000");
   const note = String(payment.note || "").toLowerCase();
   let passType: "day" | "week" | null = null;
   if (note.includes("week")) passType = "week";
@@ -76,19 +76,19 @@ Deno.serve(async (req) => {
   try {
     const admin = adminClient();
     const { data: existing } = await admin
-      .from("day_passes")
+      .from("rockys_day_passes")
       .select("id")
       .eq("square_payment_id", squarePaymentId)
       .maybeSingle();
     if (existing) return json({ ok: true, duplicate: true });
-    const { error } = await admin.from("day_passes").insert(row);
+    const { error } = await admin.from("rockys_day_passes").insert(row);
     if (error) {
-      console.error("square-webhook insert", error.code);
+      console.error("rockys-square-webhook insert", error.code);
       return json({ error: "Could not store the pass" }, 500);
     }
     return json({ ok: true });
   } catch (err) {
-    console.error("square-webhook", err instanceof Error ? err.message : "failed");
+    console.error("rockys-square-webhook", err instanceof Error ? err.message : "failed");
     return json({ error: "Could not store the pass" }, 500);
   }
 });

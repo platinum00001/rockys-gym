@@ -38,7 +38,7 @@
       row.agreed = true;
       row.waiver_version = (site().content().waiver || {}).version || "placeholder";
     }
-    if (form.dataset.table === "newsletter_signups" && !row.source) {
+    if (form.dataset.table === "rockys_newsletter_signups" && !row.source) {
       row.source = document.body.dataset.page || "site";
     }
     return row;

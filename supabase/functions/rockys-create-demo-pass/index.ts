@@ -1,6 +1,7 @@
 import { json, preflight } from "../_shared/cors.ts";
 import { computeExpiry } from "../_shared/expiry.ts";
 import { adminClient } from "../_shared/supabase-admin.ts";
+import { setting } from "../_shared/staff-auth.ts";
 
 function randomToken(): string {
   const bytes = new Uint8Array(32);
@@ -12,7 +13,7 @@ Deno.serve(async (req) => {
   const early = preflight(req);
   if (early) return early;
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
-  if (Deno.env.get("DEMO_MODE") !== "true") {
+  if ((await setting("demo_mode", "ROCKYS_DEMO_MODE")) !== "true") {
     return json({ error: "Demo passes are turned off" }, 403);
   }
 
@@ -42,14 +43,14 @@ Deno.serve(async (req) => {
   try {
     const admin = adminClient();
     const { data, error } = await admin
-      .from("day_passes")
+      .from("rockys_day_passes")
       .insert(row)
       .select("id, token, pass_type, buyer_name, purchased_at, expires_at, used_at, status")
       .single();
     if (error) return json({ error: "Could not create the demo pass" }, 500);
     return json(data);
   } catch (err) {
-    console.error("create-demo-pass", err instanceof Error ? err.message : "failed");
+    console.error("rockys-create-demo-pass", err instanceof Error ? err.message : "failed");
     return json({ error: "Could not create the demo pass" }, 500);
   }
 });

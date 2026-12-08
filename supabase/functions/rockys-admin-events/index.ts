@@ -1,5 +1,5 @@
 import { json, preflight } from "../_shared/cors.ts";
-import { issueSession, passwordMatches, sessionFrom, staffPassword, verifySession } from "../_shared/staff-auth.ts";
+import { issueSession, passwordMatches, sessionFrom, staffCred, verifySession } from "../_shared/staff-auth.ts";
 import { adminClient } from "../_shared/supabase-admin.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -70,9 +70,9 @@ const EXT: Record<string, string> = {
 };
 
 async function requireStaff(req: Request): Promise<Response | null> {
-  const password = staffPassword();
-  if (password.length < 12) return json({ error: "Staff password on the server is too short. Use at least 12 characters." }, 503);
-  const ok = await verifySession(sessionFrom(req), password);
+  const cred = await staffCred();
+  if (!cred) return json({ error: "Staff password is not set up on the server." }, 503);
+  const ok = await verifySession(sessionFrom(req), cred);
   if (!ok) return json({ error: "Staff login required" }, 401);
   return null;
 }
@@ -94,14 +94,12 @@ Deno.serve(async (req) => {
     const admin = adminClient();
 
     if (action === "login") {
-      const password = staffPassword();
-      if (password.length < 12) {
-        return json({ error: "Staff password on the server is too short. Use at least 12 characters." }, 503);
-      }
+      const cred = await staffCred();
+      if (!cred) return json({ error: "Staff password is not set up on the server." }, 503);
       const ip = clientIp(req);
       const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
       const { count } = await admin
-        .from("staff_login_attempts")
+        .from("rockys_staff_login_attempts")
         .select("id", { count: "exact", head: true })
         .eq("ip", ip)
         .eq("ok", false)
@@ -109,11 +107,11 @@ Deno.serve(async (req) => {
       if ((count ?? 0) >= 8) return json({ error: "Too many attempts. Try again in a few minutes." }, 429);
 
       const given = String(body.password || "");
-      const ok = await passwordMatches(given, password);
-      await admin.from("staff_login_attempts").insert({ ip, ok });
-      await admin.from("staff_login_attempts").delete().lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+      const ok = await passwordMatches(given, cred);
+      await admin.from("rockys_staff_login_attempts").insert({ ip, ok });
+      await admin.from("rockys_staff_login_attempts").delete().lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
       if (!ok) return json({ error: "Wrong password." }, 401);
-      const token = await issueSession(password);
+      const token = await issueSession(cred);
       return json({ token, expires_in: 8 * 60 * 60 });
     }
 
@@ -122,7 +120,7 @@ Deno.serve(async (req) => {
 
     if (action === "list") {
       const { data, error } = await admin
-        .from("events")
+        .from("rockys_events")
         .select("id, title, starts_at, ends_at, all_day, schedule_note, location, description, price_note, image_url, rsvp_url, recap, recap_image_url, status, published, updated_at")
         .order("starts_at", { ascending: false, nullsFirst: true });
       if (error) return json({ error: "Could not load events" }, 500);
@@ -132,11 +130,11 @@ Deno.serve(async (req) => {
     if (action === "delete") {
       const id = String(body.id || "");
       if (!UUID.test(id)) return json({ error: "Missing event" }, 400);
-      const { data: files } = await admin.storage.from("event-images").list(id);
+      const { data: files } = await admin.storage.from("rockys-event-images").list(id);
       if (files && files.length) {
-        await admin.storage.from("event-images").remove(files.map((file) => `${id}/${file.name}`));
+        await admin.storage.from("rockys-event-images").remove(files.map((file) => `${id}/${file.name}`));
       }
-      const { error } = await admin.from("events").delete().eq("id", id);
+      const { error } = await admin.from("rockys_events").delete().eq("id", id);
       if (error) return json({ error: "Could not delete that event" }, 500);
       return json({ ok: true });
     }
@@ -157,7 +155,7 @@ Deno.serve(async (req) => {
       let recapUrl: string | null = null;
       if (event.id) {
         const { data: existing } = await admin
-          .from("events")
+          .from("rockys_events")
           .select("image_url, recap_image_url")
           .eq("id", id)
           .maybeSingle();
@@ -173,12 +171,12 @@ Deno.serve(async (req) => {
         const mime = sniff(bytes, String(claimed || ""));
         if (!mime || !EXT[mime]) throw new Error("Use a JPEG, PNG, WebP, or GIF");
         const path = `${id}/${role}-${crypto.randomUUID()}.${EXT[mime]}`;
-        const { error } = await admin.storage.from("event-images").upload(path, new Blob([bytes], { type: mime }), {
+        const { error } = await admin.storage.from("rockys-event-images").upload(path, new Blob([bytes as unknown as BlobPart], { type: mime }), {
           contentType: mime,
           upsert: false
         });
         if (error) throw new Error("Could not store the photo");
-        const { data } = admin.storage.from("event-images").getPublicUrl(path);
+        const { data } = admin.storage.from("rockys-event-images").getPublicUrl(path);
         return data.publicUrl;
       }
 
@@ -208,7 +206,7 @@ Deno.serve(async (req) => {
         updated_at: new Date().toISOString()
       };
 
-      const { error } = await admin.from("events").upsert(row, { onConflict: "id" });
+      const { error } = await admin.from("rockys_events").upsert(row, { onConflict: "id" });
       if (error) return json({ error: "Could not save the event" }, 500);
       return json({ ok: true, id });
     }
@@ -217,7 +215,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Request failed";
     const safe = message.startsWith("Link") || message.startsWith("Photos") || message.startsWith("Use a") || message.startsWith("Could not") || message.startsWith("That date") || message.startsWith("The end");
-    console.error("admin-events", action, safe ? message : "failed");
+    console.error("rockys-admin-events", action, safe ? message : "failed");
     return json({ error: safe ? message : "Request failed" }, 400);
   }
 });

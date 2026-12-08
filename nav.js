@@ -133,7 +133,7 @@
         "</ul></section>" +
         "<section><h2>Stay in the loop</h2>" +
           "<p>Gym news, fight nights, and the next Rumble. No spam folder novels.</p>" +
-          '<form data-table="newsletter_signups" data-success="You are on the list." data-duplicate="That email is already on the list.">' +
+          '<form data-table="rockys_newsletter_signups" data-success="You are on the list." data-duplicate="That email is already on the list.">' +
             '<label>Email <input name="email" type="email" required autocomplete="email" maxlength="320"></label>' +
             '<label class="hp">Company <input name="company" tabindex="-1" autocomplete="off" aria-hidden="true"></label>' +
             '<button class="btn btn-sun" type="submit">Sign up</button>' +

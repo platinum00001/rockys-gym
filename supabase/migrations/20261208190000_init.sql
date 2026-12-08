@@ -10,7 +10,7 @@ create extension if not exists pgcrypto;
 -- Past vs upcoming on the website is computed from the timestamps.
 -- ---------------------------------------------------------------------------
 
-create table public.events (
+create table public.rockys_events (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   starts_at timestamptz,
@@ -40,21 +40,21 @@ create table public.events (
   )
 );
 
-create index events_public_starts_idx
-  on public.events (starts_at asc nulls last)
+create index rockys_events_public_starts_idx
+  on public.rockys_events (starts_at asc nulls last)
   where published is true;
 
-alter table public.events enable row level security;
-alter table public.events force row level security;
+alter table public.rockys_events enable row level security;
+alter table public.rockys_events force row level security;
 
-revoke all on table public.events from public, anon, authenticated;
+revoke all on table public.rockys_events from public, anon, authenticated;
 grant select (
   id, title, starts_at, ends_at, all_day, schedule_note, location,
   description, price_note, image_url, rsvp_url, recap, recap_image_url, published
-) on table public.events to anon, authenticated;
+) on table public.rockys_events to anon, authenticated;
 
-create policy events_public_read
-  on public.events
+create policy rockys_events_public_read
+  on public.rockys_events
   for select
   to anon, authenticated
   using (published is true);
@@ -64,7 +64,7 @@ create policy events_public_read
 -- select, insert, update, or delete. Edge Functions use the service role.
 -- ---------------------------------------------------------------------------
 
-create table public.day_passes (
+create table public.rockys_day_passes (
   id uuid primary key default gen_random_uuid(),
   token text not null unique,
   pass_type text not null,
@@ -83,35 +83,53 @@ create table public.day_passes (
   constraint day_passes_token_len check (char_length(token) >= 32)
 );
 
-create index day_passes_order_idx on public.day_passes (square_order_id);
+create index rockys_day_passes_order_idx on public.rockys_day_passes (square_order_id);
 
-alter table public.day_passes enable row level security;
-alter table public.day_passes force row level security;
-revoke all on table public.day_passes from public, anon, authenticated;
+alter table public.rockys_day_passes enable row level security;
+alter table public.rockys_day_passes force row level security;
+revoke all on table public.rockys_day_passes from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Failed staff-password attempts. Service role only.
 -- ---------------------------------------------------------------------------
 
-create table public.staff_login_attempts (
+create table public.rockys_staff_login_attempts (
   id uuid primary key default gen_random_uuid(),
   ip text not null default '',
   ok boolean not null default false,
   created_at timestamptz not null default now()
 );
 
-create index staff_login_attempts_ip_idx
-  on public.staff_login_attempts (ip, created_at desc);
+create index rockys_staff_login_attempts_ip_idx
+  on public.rockys_staff_login_attempts (ip, created_at desc);
 
-alter table public.staff_login_attempts enable row level security;
-alter table public.staff_login_attempts force row level security;
-revoke all on table public.staff_login_attempts from public, anon, authenticated;
+alter table public.rockys_staff_login_attempts enable row level security;
+alter table public.rockys_staff_login_attempts force row level security;
+revoke all on table public.rockys_staff_login_attempts from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Gym settings (demo flag, salted hash of the staff password). Service role only.
+-- The plain staff password is never stored here.
+-- ---------------------------------------------------------------------------
+
+create table public.rockys_settings (
+  key text primary key,
+  value text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.rockys_settings enable row level security;
+alter table public.rockys_settings force row level security;
+revoke all on table public.rockys_settings from public, anon, authenticated;
+
+insert into public.rockys_settings (key, value) values ('demo_mode', 'true')
+on conflict (key) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Insert-only forms. Anon can insert a valid row and cannot read it back.
 -- ---------------------------------------------------------------------------
 
-create table public.newsletter_signups (
+create table public.rockys_newsletter_signups (
   id uuid primary key default gen_random_uuid(),
   email text not null,
   name text,
@@ -122,9 +140,9 @@ create table public.newsletter_signups (
   constraint newsletter_source_chk check (source is null or char_length(source) <= 80)
 );
 
-create unique index newsletter_email_lower_idx on public.newsletter_signups (lower(email));
+create unique index rockys_newsletter_email_lower_idx on public.rockys_newsletter_signups (lower(email));
 
-create table public.guest_pass_requests (
+create table public.rockys_guest_pass_requests (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   email text not null,
@@ -138,7 +156,7 @@ create table public.guest_pass_requests (
   constraint guest_note_chk check (note is null or char_length(note) <= 2000)
 );
 
-create table public.waivers (
+create table public.rockys_waivers (
   id uuid primary key default gen_random_uuid(),
   signer_name text not null,
   email text not null,
@@ -159,9 +177,9 @@ create table public.waivers (
   )
 );
 
-create table public.event_rsvps (
+create table public.rockys_event_rsvps (
   id uuid primary key default gen_random_uuid(),
-  event_id uuid references public.events (id) on delete set null,
+  event_id uuid references public.rockys_events (id) on delete set null,
   event_title text,
   name text not null,
   email text not null,
@@ -175,7 +193,7 @@ create table public.event_rsvps (
   constraint rsvp_title_chk check (event_title is null or char_length(event_title) <= 160)
 );
 
-create table public.contact_messages (
+create table public.rockys_contact_messages (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   email text not null,
@@ -188,7 +206,7 @@ create table public.contact_messages (
   constraint contact_message_chk check (char_length(message) between 1 and 2000)
 );
 
-create table public.training_inquiries (
+create table public.rockys_training_inquiries (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   email text not null,
@@ -207,12 +225,12 @@ declare
   form_table text;
 begin
   foreach form_table in array array[
-    'newsletter_signups',
-    'guest_pass_requests',
-    'waivers',
-    'event_rsvps',
-    'contact_messages',
-    'training_inquiries'
+    'rockys_newsletter_signups',
+    'rockys_guest_pass_requests',
+    'rockys_waivers',
+    'rockys_event_rsvps',
+    'rockys_contact_messages',
+    'rockys_training_inquiries'
   ]
   loop
     execute format('alter table public.%I enable row level security', form_table);
@@ -238,16 +256,16 @@ begin
     where table_schema = 'storage' and table_name = 'buckets'
   ) then
     insert into storage.buckets (id, name, public)
-    values ('event-images', 'event-images', true)
+    values ('rockys-event-images', 'rockys-event-images', true)
     on conflict (id) do update set public = excluded.public;
 
-    execute 'drop policy if exists event_images_public_read on storage.objects';
+    execute 'drop policy if exists rockys_event_images_public_read on storage.objects';
     execute $policy$
-      create policy event_images_public_read
+      create policy rockys_event_images_public_read
       on storage.objects
       for select
       to anon, authenticated
-      using (bucket_id = 'event-images')
+      using (bucket_id = 'rockys-event-images')
     $policy$;
   end if;
 end $$;
@@ -256,7 +274,7 @@ end $$;
 -- Seed from the December 2026 research brief. Same ids as data/events.json.
 -- ---------------------------------------------------------------------------
 
-insert into public.events (
+insert into public.rockys_events (
   id, title, starts_at, ends_at, all_day, schedule_note, location,
   description, price_note, recap, status, published
 ) values

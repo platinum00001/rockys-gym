@@ -77,7 +77,7 @@
     var local = window.RockysPasses.findLocal(token);
     if (local) return local;
     if (!site().supabaseReady()) return null;
-    var res = await fetch(site().supabaseBase() + "/functions/v1/verify-pass", {
+    var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-verify-pass", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -96,7 +96,7 @@
     note.hidden = false;
     for (var i = 0; i < 15; i += 1) {
       try {
-        var res = await fetch(site().supabaseBase() + "/functions/v1/verify-pass", {
+        var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-verify-pass", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

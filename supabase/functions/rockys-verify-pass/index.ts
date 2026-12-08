@@ -1,5 +1,5 @@
 import { json, preflight } from "../_shared/cors.ts";
-import { sessionFrom, staffPassword, verifySession } from "../_shared/staff-auth.ts";
+import { sessionFrom, staffCred, verifySession } from "../_shared/staff-auth.ts";
 import { adminClient } from "../_shared/supabase-admin.ts";
 
 type PassRow = {
@@ -59,12 +59,12 @@ Deno.serve(async (req) => {
       if (!/^[a-f0-9]{32,}$/i.test(token)) return json({ result: "NOT_FOUND", pass: null });
 
       if (action !== "buyer") {
-        const ok = await verifySession(sessionFrom(req), staffPassword());
+        const ok = await verifySession(sessionFrom(req), await staffCred());
         if (!ok) return json({ error: "Staff login required" }, 401);
       }
 
       const { data, error } = await admin
-        .from("day_passes")
+        .from("rockys_day_passes")
         .select("id, token, pass_type, buyer_name, buyer_email, status, purchased_at, expires_at, used_at")
         .eq("token", token)
         .maybeSingle();
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
         if (result !== "VALID" || !pass) return json({ result, pass: pass ? staffPass(pass) : null });
         const usedAt = new Date().toISOString();
         const { error: updateError } = await admin
-          .from("day_passes")
+          .from("rockys_day_passes")
           .update({ used_at: usedAt, status: "redeemed" })
           .eq("id", pass.id)
           .is("used_at", null);
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
       const orderId = String(body.order_id || "");
       if (!orderId || orderId.length > 80) return json({ result: "NOT_FOUND", pass: null });
       const { data, error } = await admin
-        .from("day_passes")
+        .from("rockys_day_passes")
         .select("id, token, pass_type, buyer_name, buyer_email, status, purchased_at, expires_at, used_at")
         .eq("square_order_id", orderId)
         .maybeSingle();
@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
 
     return json({ error: "Unknown action" }, 400);
   } catch (err) {
-    console.error("verify-pass", err instanceof Error ? err.message : "failed");
+    console.error("rockys-verify-pass", err instanceof Error ? err.message : "failed");
     return json({ error: "Pass check failed" }, 500);
   }
 });

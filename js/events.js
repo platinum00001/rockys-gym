@@ -76,7 +76,7 @@
   async function loadFromSupabase() {
     var site = window.RockysSite;
     if (!site || !site.supabaseReady()) return null;
-    var url = site.supabaseBase() + "/rest/v1/events?select=" + COLUMNS +
+    var url = site.supabaseBase() + "/rest/v1/rockys_events?select=" + COLUMNS +
       "&published=eq.true&order=starts_at.asc.nullslast";
     var res = await fetch(url, {
       headers: {

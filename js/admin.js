@@ -22,7 +22,7 @@
       Authorization: "Bearer " + site().config().supabaseAnonKey
     };
     if (sessionToken) headers["x-staff-session"] = sessionToken;
-    var res = await fetch(site().supabaseBase() + "/functions/v1/admin-events", {
+    var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-admin-events", {
       method: "POST",
       headers: headers,
       body: JSON.stringify(body)

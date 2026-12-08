@@ -2,6 +2,20 @@
 
 The site is static HTML, CSS, and JavaScript at the repository root. GitHub Pages serves it. Supabase holds passes, events, and form submissions. Square takes card payments. Nothing secret belongs in `config.js`.
 
+## Live deployment (December 8, 2026)
+
+- Supabase project: shared `james-sites` (ref `oiousqgzqcjanikglkxl`, https://oiousqgzqcjanikglkxl.supabase.co).
+  Because that project also hosts James's other sites, every gym object is prefixed:
+  tables `public.rockys_*`, bucket `rockys-event-images`, Edge Functions `rockys-admin-events`,
+  `rockys-verify-pass`, `rockys-create-demo-pass`, `rockys-square-webhook`, and env secrets `ROCKYS_*`.
+- Staff password: when the `ROCKYS_STAFF_PASSWORD` secret is not set, the functions check a salted
+  SHA-256 hash stored in `public.rockys_settings` (keys `staff_password_salt`, `staff_password_sha256`;
+  service role only). To change the password, compute `sha256(salt + ":" + newPassword)` as hex and update
+  that row, or set the `ROCKYS_STAFF_PASSWORD` secret (it wins when it is 12+ characters). Either change logs out old sessions.
+- Demo mode: `rockys_settings.demo_mode = 'true'` (or the `ROCKYS_DEMO_MODE` secret). Set it to `false` and
+  `demoMode: false` in `config.js` before real launch.
+- Functions are deployed as single bundled files (`deno bundle --external 'npm:*'`) because the deploy tool takes few files.
+
 ## 1. Edit the public facts
 
 | What | Where |
@@ -26,21 +40,21 @@ supabase db push
 
 That file creates:
 
-- `events` — public can read rows with `published = true` only
-- `day_passes` — no anon access at all (row level security, and the grants are revoked)
-- `newsletter_signups`, `guest_pass_requests`, `waivers`, `event_rsvps`, `contact_messages`, `training_inquiries` — anon can insert one row and cannot read the table
-- `staff_login_attempts` — service role only
-- Storage bucket `event-images` — public read, no public upload
+- `rockys_events` — public can read rows with `published = true` only
+- `rockys_day_passes` — no anon access at all (row level security, and the grants are revoked)
+- `rockys_newsletter_signups`, `rockys_guest_pass_requests`, `rockys_waivers`, `rockys_event_rsvps`, `rockys_contact_messages`, `rockys_training_inquiries` — anon can insert one row and cannot read the table
+- `rockys_staff_login_attempts` — service role only
+- Storage bucket `rockys-event-images` — public read, no public upload
 
 The migration also seeds the events from the December 2026 research brief. Those same rows are in `data/events.json`.
 
 ## 3. Deploy the Edge Functions
 
 ```bash
-supabase functions deploy square-webhook --no-verify-jwt
-supabase functions deploy verify-pass --no-verify-jwt
-supabase functions deploy create-demo-pass --no-verify-jwt
-supabase functions deploy admin-events --no-verify-jwt
+supabase functions deploy rockys-square-webhook --no-verify-jwt
+supabase functions deploy rockys-verify-pass --no-verify-jwt
+supabase functions deploy rockys-create-demo-pass --no-verify-jwt
+supabase functions deploy rockys-admin-events --no-verify-jwt
 ```
 
 `supabase/config.toml` already sets `verify_jwt = false` for these four. They check a Square signature, a pass token, the demo flag, or the staff password themselves. The `--no-verify-jwt` flag matches that file. Do not turn JWT verification on for the webhook: Square does not send a Supabase token.
@@ -51,40 +65,40 @@ supabase functions deploy admin-events --no-verify-jwt
 
 ```bash
 supabase secrets set \
-  STAFF_PASSWORD="choose-a-long-shared-password" \
-  SQUARE_WEBHOOK_SIGNATURE_KEY="from the Square webhook subscription" \
-  SQUARE_WEBHOOK_NOTIFICATION_URL="https://YOUR_PROJECT.supabase.co/functions/v1/square-webhook" \
-  PASS_EXPIRY_RULE="24h" \
-  BUSINESS_TIMEZONE="America/New_York" \
-  CLOSE_MON_FRI="21:00" \
-  CLOSE_SAT="19:00" \
-  CLOSE_SUN="18:00" \
-  DAY_PASS_CENTS="1500" \
-  WEEK_PASS_CENTS="3000" \
-  DEMO_MODE="true"
+  ROCKYS_STAFF_PASSWORD="choose-a-long-shared-password" \
+  ROCKYS_SQUARE_WEBHOOK_SIGNATURE_KEY="from the Square webhook subscription" \
+  ROCKYS_SQUARE_WEBHOOK_NOTIFICATION_URL="https://YOUR_PROJECT.supabase.co/functions/v1/rockys-square-webhook" \
+  ROCKYS_PASS_EXPIRY_RULE="24h" \
+  ROCKYS_BUSINESS_TIMEZONE="America/New_York" \
+  ROCKYS_CLOSE_MON_FRI="21:00" \
+  ROCKYS_CLOSE_SAT="19:00" \
+  ROCKYS_CLOSE_SUN="18:00" \
+  ROCKYS_DAY_PASS_CENTS="1500" \
+  ROCKYS_WEEK_PASS_CENTS="3000" \
+  ROCKYS_DEMO_MODE="true"
 ```
 
-`STAFF_PASSWORD` must be at least 12 characters. It is the one password for the events admin and the day-pass scanner. There are no staff email accounts.
+`ROCKYS_STAFF_PASSWORD` must be at least 12 characters. It is the one password for the events admin and the day-pass scanner. There are no staff email accounts.
 
-To change it later, run `supabase secrets set STAFF_PASSWORD="the-new-password"`. Old sessions stop working immediately, because the session token is signed with that password. Tell the desk the new password. It never goes in the git repo.
+To change it later, run `supabase secrets set ROCKYS_STAFF_PASSWORD="the-new-password"`. Old sessions stop working immediately, because the session token is signed with that password. Tell the desk the new password. It never goes in the git repo.
 
 For a local function server, copy `supabase/functions/.env.example` to `supabase/functions/.env` and fill the same names. That file is gitignored.
 
 ### Pass expiry
 
-`PASS_EXPIRY_RULE` must match `passExpiryRule` in `config.js`.
+`ROCKYS_PASS_EXPIRY_RULE` must match `passExpiryRule` in `config.js`.
 
 - `24h` — a day pass expires 24 hours after purchase. This is the default.
 - `end_of_business_day` — a day pass expires at closing time that day. If it is bought after close, it expires at the next closing time.
 
 Week passes always last 7 days. Closing times above match the Facebook hours in `data/content.js` (weekdays 9:00 PM, Saturday 7:00 PM, Sunday 6:00 PM). If Rocky confirms different weekend hours, change the hours file and these three `CLOSE_` secrets together.
 
-`DAY_PASS_CENTS` and `WEEK_PASS_CENTS` must match the Square charge. The webhook creates a pass only when the payment is completed, in USD, and the amount matches one of those numbers (or the Square note contains the word `day` or `week`). Any other Square payment is acknowledged and ignored, so membership dues do not mint a day pass.
+`ROCKYS_DAY_PASS_CENTS` and `ROCKYS_WEEK_PASS_CENTS` must match the Square charge. The webhook creates a pass only when the payment is completed, in USD, and the amount matches one of those numbers (or the Square note contains the word `day` or `week`). Any other Square payment is acknowledged and ignored, so membership dues do not mint a day pass.
 
 ## 4. Staff login and posting an event
 
 1. Put the real Supabase URL and anon (or publishable) key in `config.js`.
-2. Deploy `admin-events` and set `STAFF_PASSWORD`.
+2. Deploy `rockys-admin-events` and set `ROCKYS_STAFF_PASSWORD`.
 3. Open the site, scroll to the footer, and choose **Staff login**. The direct page is `staff/admin.html`.
 4. Type the shared password. The browser keeps a signed session for 8 hours. It does not keep the password.
 5. Add an event: title, date and time (Eastern), or all day, or "date not announced", plus location, description, price or donation, ticket link, cover photo, and a written photo recap. Leave **Publish on the website** checked.
@@ -102,16 +116,16 @@ When the Square account exists:
 
 1. Create a payment link for each product (day pass, week pass, monthly, boxing, key tag, tanning).
 2. Paste each URL into `squareLinks` in `config.js`.
-3. Set the day-pass link's price to the same cents as `DAY_PASS_CENTS` (1500 is $15). Set the week pass to `WEEK_PASS_CENTS` (3000 is $30).
+3. Set the day-pass link's price to the same cents as `ROCKYS_DAY_PASS_CENTS` (1500 is $15). Set the week pass to `ROCKYS_WEEK_PASS_CENTS` (3000 is $30).
 4. In the Square Developer dashboard, subscribe the webhook to `payment.updated` and `payment.created`.
-5. Notification URL: `https://YOUR_PROJECT.supabase.co/functions/v1/square-webhook`
-6. Copy that subscription's signature key into `SQUARE_WEBHOOK_SIGNATURE_KEY`.
-7. Set `SQUARE_WEBHOOK_NOTIFICATION_URL` to the exact notification URL, including `https://`. Square signs `notification URL + raw body`. A trailing slash mismatch will reject every payment.
+5. Notification URL: `https://YOUR_PROJECT.supabase.co/functions/v1/rockys-square-webhook`
+6. Copy that subscription's signature key into `ROCKYS_SQUARE_WEBHOOK_SIGNATURE_KEY`.
+7. Set `ROCKYS_SQUARE_WEBHOOK_NOTIFICATION_URL` to the exact notification URL, including `https://`. Square signs `notification URL + raw body`. A trailing slash mismatch will reject every payment.
 8. On the payment link, set the redirect after payment to `https://YOUR_DOMAIN/pass.html`. Square may append `orderId`. The pass page polls until the webhook has stored the pass, then shows the QR code.
 
 The QR code encodes `https://YOUR_DOMAIN/staff/verify.html?t=...`. `siteUrl` in `config.js` must be the public origin visitors use, or the codes printed at home will point at the wrong host. Local testing uses the current localhost origin instead.
 
-Set `demoMode` to `false` in `config.js` and `DEMO_MODE` to `false` before launch so strangers cannot mint free passes.
+Set `demoMode` to `false` in `config.js` and `ROCKYS_DEMO_MODE` to `false` before launch so strangers cannot mint free passes.
 
 ## 6. GitHub Pages
 
@@ -137,7 +151,7 @@ Open `http://127.0.0.1:8765/`.
 - Open the staff link under the code, or scan it. With Supabase still on the placeholder, the scanner is in demo mode and can see only passes in that same browser. Check in. The next look should say **ALREADY USED**.
 - Events shows the backup list, with a note that Supabase is not connected. Upcoming and Past are split by date.
 
-After Supabase is connected, create the demo pass again. It is stored in `day_passes` only while `DEMO_MODE=true`. The scanner then requires the shared password, and check-in sets `used_at`.
+After Supabase is connected, create the demo pass again. It is stored in `rockys_day_passes` only while `ROCKYS_DEMO_MODE=true`. The scanner then requires the shared password, and check-in sets `used_at`.
 
 ## 8. Placeholders that still need Rocky
 
@@ -165,9 +179,9 @@ Someone already started an unpublished Wix draft at `raechelsmemmoments.wixstudi
 
 After the migration, these checks should fail with the anon key and succeed only through the functions:
 
-- `GET /rest/v1/day_passes` — permission denied or zero rows, never a list of passes
-- `GET /rest/v1/newsletter_signups` — no rows
-- `GET /rest/v1/events?published=eq.false` — no unpublished events
-- `POST /rest/v1/events` — rejected
+- `GET /rest/v1/rockys_day_passes` — permission denied or zero rows, never a list of passes
+- `GET /rest/v1/rockys_newsletter_signups` — no rows
+- `GET /rest/v1/rockys_events?published=eq.false` — no unpublished events
+- `POST /rest/v1/rockys_events` — rejected
 
-`POST /rest/v1/newsletter_signups` with an email should succeed.
+`POST /rest/v1/rockys_newsletter_signups` with an email should succeed.

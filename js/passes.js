@@ -56,7 +56,7 @@
   async function createDemoPass(input) {
     if (site().supabaseReady() && site().config().demoMode) {
       try {
-        var res = await fetch(site().supabaseBase() + "/functions/v1/create-demo-pass", {
+        var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-create-demo-pass", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

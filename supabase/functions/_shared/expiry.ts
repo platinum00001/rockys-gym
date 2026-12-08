@@ -81,15 +81,15 @@ function endOfBusinessDay(purchased: Date, timeZone: string, closeByWeekday: Clo
 }
 
 export function closeMapFromEnv(): CloseMap {
-  const weekday = Deno.env.get("CLOSE_MON_FRI") || "21:00";
+  const weekday = Deno.env.get("ROCKYS_CLOSE_MON_FRI") || "21:00";
   return {
     Mon: weekday,
     Tue: weekday,
     Wed: weekday,
     Thu: weekday,
     Fri: weekday,
-    Sat: Deno.env.get("CLOSE_SAT") || "19:00",
-    Sun: Deno.env.get("CLOSE_SUN") || "18:00"
+    Sat: Deno.env.get("ROCKYS_CLOSE_SAT") || "19:00",
+    Sun: Deno.env.get("ROCKYS_CLOSE_SUN") || "18:00"
   };
 }
 
@@ -97,9 +97,9 @@ export function computeExpiry(purchased: Date, passType: string): Date {
   if (passType === "week") {
     return new Date(purchased.getTime() + 7 * 24 * 60 * 60 * 1000);
   }
-  const rule = Deno.env.get("PASS_EXPIRY_RULE") || "24h";
+  const rule = Deno.env.get("ROCKYS_PASS_EXPIRY_RULE") || "24h";
   if (rule === "end_of_business_day") {
-    const zone = Deno.env.get("BUSINESS_TIMEZONE") || "America/New_York";
+    const zone = Deno.env.get("ROCKYS_BUSINESS_TIMEZONE") || "America/New_York";
     return endOfBusinessDay(purchased, zone, closeMapFromEnv());
   }
   return new Date(purchased.getTime() + 24 * 60 * 60 * 1000);
