@@ -1,4 +1,5 @@
 :root{--red:#e10600;--red-dark:#b00500;--black:#000;--ink:#0d0d0d;--panel:#151515;--line:#2a2a2a;--white:#fff;--muted:#cfcfcf}
+[hidden]{display:none!important}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--black);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;font-size:17px}
 img{max-width:100%;height:auto}a{color:var(--white)}a:hover{color:var(--red)}
