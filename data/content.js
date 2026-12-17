@@ -31,8 +31,8 @@ window.ROCKYS_CONTENT = {
       { id: "wed", label: "Wednesday", open: "05:00", close: "21:00" },
       { id: "thu", label: "Thursday", open: "05:00", close: "21:00" },
       { id: "fri", label: "Friday", open: "05:00", close: "21:00" },
-      { id: "sat", label: "Saturday", open: "06:00", close: "19:00" },
-      { id: "sun", label: "Sunday", open: "06:00", close: "18:00" }
+      { id: "sat", label: "Saturday", open: "07:00", close: "19:00" },
+      { id: "sun", label: "Sunday", open: "07:00", close: "19:00" }
     ]
   },
 
@@ -73,7 +73,7 @@ window.ROCKYS_CONTENT = {
       amount: "$30",
       cents: 3000,
       period: "per month",
-      blurb: "A lower monthly rate when dues draft automatically.",
+      blurb: "A lower monthly rate when dues draft automatically. To stop auto-pay, call the desk or stop in.",
       squareKey: "monthlyEft"
     },
     {
@@ -130,14 +130,14 @@ window.ROCKYS_CONTENT = {
       days: ["Mon", "Wed", "Fri"],
       time: "",
       timeNote: "",
-      summary: "Youth and adult boxing, private lessons, and strength and conditioning in the second-floor studio. Rocky and Brian McCutcheon coach. Call or stop by for the start time.",
+      summary: "Youth and adult boxing, private lessons, and strength and conditioning in the second-floor studio. Brian McCutcheon is the boxing coach, with owner and head coach Rocky in the room. Call or stop by for the start time.",
       confirmed: false
     },
     {
       id: "open-gym",
       name: "Open Gym",
       days: ["Every day"],
-      time: "Mon–Fri 5 AM–9 PM · Sat 6 AM–7 PM · Sun 6 AM–6 PM",
+      time: "Mon–Fri 5 AM–9 PM · Sat–Sun 7 AM–7 PM",
       timeNote: "",
       summary: "Train on your own schedule whenever the doors are open. The floor has Hammer Strength, Cybex, and Matrix machines, free weights and squat racks, a deadlift platform, and cardio. Bring your key tag, or buy a day pass at the desk or online.",
       confirmed: true
@@ -147,6 +147,18 @@ window.ROCKYS_CONTENT = {
   classNotes: [],
 
   trainers: [
+    {
+      id: "brian",
+      name: "Brian McCutcheon",
+      role: "Featured boxing coach",
+      photo: "",
+      photoAlt: "",
+      facts: [
+        "Ran Salty Dog Boxing at Rocky's in 2023.",
+        "Trainer of Thomas \"Huck\" Huckemeyer."
+      ],
+      bio: ""
+    },
     {
       id: "rocky",
       name: "Paul \"Rocky\" Rodriques",
@@ -161,29 +173,6 @@ window.ROCKYS_CONTENT = {
         "His father was the first Cape Verdean police chief in Massachusetts."
       ],
       bio: ""
-    },
-    {
-      id: "brian",
-      name: "Brian McCutcheon",
-      role: "Boxing coach",
-      photo: "",
-      photoAlt: "",
-      facts: [
-        "Ran Salty Dog Boxing at Rocky's in 2023.",
-        "Trainer of Thomas \"Huck\" Huckemeyer."
-      ],
-      bio: ""
-    },
-    {
-      id: "evan",
-      name: "Evan",
-      role: "Boxing coach",
-      photo: "",
-      photoAlt: "",
-      facts: [
-        "Coaches boxing at the club."
-      ],
-      bio: ""
     }
   ],
 
@@ -196,13 +185,6 @@ window.ROCKYS_CONTENT = {
         source: "Google",
         when: "November 2026",
         stars: 4
-      },
-      {
-        quote: "Evan is the best boxing coach ever! Within 1 hour, our group was able to master the basics and have the most fun while doing it. You must go to Rocky's gym for your first boxing class and bring friends!",
-        name: "Google reviewer",
-        source: "Google",
-        when: "June 2026",
-        stars: null
       },
       {
         quote: "Went for the gym and stayed for the people. Rocky, Bobby, and all the other workers are amazing. This place is what a gym should be.",
@@ -297,7 +279,7 @@ window.ROCKYS_CONTENT = {
   faqs: [
     {
       q: "What time do you open?",
-      a: "Monday through Friday, 5:00 AM to 9:00 PM. Saturday, 6:00 AM to 7:00 PM. Sunday, 6:00 AM to 6:00 PM."
+      a: "Monday through Friday, 5:00 AM to 9:00 PM. Saturday, 7:00 AM to 7:00 PM. Sunday, 7:00 AM to 7:00 PM."
     },
     {
       q: "Are you open on holidays?",
@@ -305,7 +287,7 @@ window.ROCKYS_CONTENT = {
     },
     {
       q: "Is there a contract?",
-      a: "No contracts. Pay as you go. Call the desk if you need to stop auto-pay."
+      a: "No contracts. Pay as you go. To cancel a membership or stop auto-pay, call the desk at (508) 444-6421 or stop in."
     },
     {
       q: "How does the key tag work?",
@@ -313,7 +295,7 @@ window.ROCKYS_CONTENT = {
     },
     {
       q: "Can I bring a guest?",
-      a: "Yes. Request a free first visit and the desk will set it up, or call (508) 444-6421."
+      a: "Yes. Guests buy a $15 day pass, online or at the front desk. Every visit is paid."
     },
     {
       q: "How old do I have to be?",
@@ -329,7 +311,7 @@ window.ROCKYS_CONTENT = {
     },
     {
       q: "Do you help people in recovery?",
-      a: "The discounted monthly rate is $28 for people in recovery, along with seniors, military, the medical field, and students. Rocky keeps the doors open on holidays for people in recovery and sober houses, and the gym has a long history with Gosnold groups."
+      a: "The discounted monthly rate is $28 for people in recovery, along with seniors, military, the medical field, and students. Rocky keeps the doors open on holidays for people in recovery and sober houses, and the gym works with recovery groups including Gosnold, Foundations, and RCI."
     },
     {
       q: "Can I rent a U-Haul here?",

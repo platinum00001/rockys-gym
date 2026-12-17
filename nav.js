@@ -15,7 +15,7 @@
     { id: "reviews", href: "reviews.html", label: "Reviews" },
     { id: "about", href: "about.html", label: "About" },
     { id: "faq", href: "faq.html", label: "FAQ" },
-    { id: "guest", href: "guest-pass.html", label: "Guest pass" },
+    { id: "guest", href: "guest-pass.html", label: "Day pass info" },
     { id: "waiver", href: "waiver.html", label: "Waiver" },
     { id: "contact", href: "contact.html", label: "Contact" },
     { id: "account", href: "account.html", label: "My Rocky's" },

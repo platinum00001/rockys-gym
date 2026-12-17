@@ -72,7 +72,7 @@ supabase secrets set \
   ROCKYS_BUSINESS_TIMEZONE="America/New_York" \
   ROCKYS_CLOSE_MON_FRI="21:00" \
   ROCKYS_CLOSE_SAT="19:00" \
-  ROCKYS_CLOSE_SUN="18:00" \
+  ROCKYS_CLOSE_SUN="19:00" \
   ROCKYS_DAY_PASS_CENTS="1500" \
   ROCKYS_WEEK_PASS_CENTS="3000" \
   ROCKYS_DEMO_MODE="true"
@@ -91,7 +91,7 @@ For a local function server, copy `supabase/functions/.env.example` to `supabase
 - `24h` — a day pass expires 24 hours after purchase. This is the default.
 - `end_of_business_day` — a day pass expires at closing time that day. If it is bought after close, it expires at the next closing time.
 
-Week passes always last 7 days. Closing times above match the Facebook hours in `data/content.js` (weekdays 9:00 PM, Saturday 7:00 PM, Sunday 6:00 PM). If Rocky confirms different weekend hours, change the hours file and these three `CLOSE_` secrets together.
+Week passes always last 7 days. Closing times above match the Facebook hours in `data/content.js` (weekdays 9:00 PM, Saturday 7:00 PM, Sunday 7:00 PM). If Rocky confirms different weekend hours, change the hours file and these three `CLOSE_` secrets together.
 
 `ROCKYS_DAY_PASS_CENTS` and `ROCKYS_WEEK_PASS_CENTS` must match the Square charge. The webhook creates a pass only when the payment is completed, in USD, and the amount matches one of those numbers (or the Square note contains the word `day` or `week`). Any other Square payment is acknowledged and ignored, so membership dues do not mint a day pass.
 
@@ -160,10 +160,10 @@ Prices in `data/content.js` are marked when the sources disagree or come from th
 - Day pass is shown as **$15** (2025 draft). A 2023 interview said **$10**.
 - Week $30, monthly $40, auto-pay $30, discounted $28, boxing $70 / $55 / $35 access, key tag $5.
 - "Boxing monthly access" at $35 was posted without a definition.
-- Weekend hours on the site follow Facebook (Saturday 6:00 AM – 7:00 PM, Sunday 6:00 AM – 6:00 PM). Some directories say 7:00 AM – 7:00 PM both days.
+- Hours confirmed by the owner on December 17, 2026: Monday–Friday 5:00 AM – 9:00 PM, Saturday and Sunday 7:00 AM – 7:00 PM.
 - Holiday hours are "half days." The clock times were not published.
 - The site lists two classes: Boxing (Monday / Wednesday / Friday; start times were not published) and Open Gym (all open hours).
-- Trainer bios, last names for Evan and Bobby, and their photos.
+- Trainer bios, Bobby's last name, and photos.
 - Waiver text. The page is an obvious placeholder. Replace `waiver` in `data/content.js` and change `waiver.version` when you do.
 - Whether the summer youth camp dates for next year are set.
 - The next Rumble on the Rez date.

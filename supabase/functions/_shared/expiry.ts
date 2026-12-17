@@ -89,7 +89,7 @@ export function closeMapFromEnv(): CloseMap {
     Thu: weekday,
     Fri: weekday,
     Sat: Deno.env.get("ROCKYS_CLOSE_SAT") || "19:00",
-    Sun: Deno.env.get("ROCKYS_CLOSE_SUN") || "18:00"
+    Sun: Deno.env.get("ROCKYS_CLOSE_SUN") || "19:00"
   };
 }
 
