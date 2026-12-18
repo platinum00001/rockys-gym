@@ -94,8 +94,11 @@
     var all = readAll();
     var found = null;
     all.forEach(function (row) {
-      if (row.token === token && !row.used_at) {
-        row.used_at = new Date().toISOString();
+      if (row.token === token) {
+        var now = new Date().toISOString();
+        if (!row.used_at) row.used_at = now;
+        row.check_in_count = (row.check_in_count || 0) + 1;
+        row.last_used_at = now;
         found = row;
       }
     });
@@ -106,7 +109,7 @@
   function judge(pass, now) {
     if (!pass) return "NOT_FOUND";
     var clock = now || new Date();
-    if (pass.used_at) return "ALREADY_USED";
+    /* Earlier check-ins do not block re-entry while the pass is unexpired. */
     if (pass.status === "refunded") return "REFUNDED";
     if (new Date(pass.expires_at).getTime() <= clock.getTime()) return "EXPIRED";
     return "VALID";

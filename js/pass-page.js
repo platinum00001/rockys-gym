@@ -54,10 +54,6 @@
 
     function tick() {
       var left = new Date(pass.expires_at).getTime() - Date.now();
-      if (pass.used_at) {
-        countdown.textContent = "Checked in " + when.format(new Date(pass.used_at)) + ".";
-        return;
-      }
       if (left <= 0) {
         countdown.textContent = "This pass is past its expiration.";
         banner.textContent = "Expired";
@@ -69,7 +65,9 @@
       var minutes = Math.floor((total % 3600) / 60);
       var seconds = total % 60;
       function pad(n) { return String(n).padStart(2, "0"); }
-      countdown.textContent = pad(hours) + ":" + pad(minutes) + ":" + pad(seconds) + " left";
+      var n = pass.check_in_count || (pass.used_at ? 1 : 0);
+      countdown.textContent = pad(hours) + ":" + pad(minutes) + ":" + pad(seconds) + " left" +
+        (n > 0 ? " · checked in " + n + (n === 1 ? " time" : " times") + (pass.pass_type === "week" ? "" : ", re-entry OK today") : "");
     }
   }
 

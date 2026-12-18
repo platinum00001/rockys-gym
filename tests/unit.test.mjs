@@ -17,7 +17,8 @@ const tenAm = expiry.zonedDateTimeToUtc(2026, 7, 11, 10, 0, 0, zone);
 assert.equal(tenAm.toISOString(), "2026-07-11T14:00:00.000Z");
 
 const day = expiry.computeExpiry(tenAm, "day", { rule: "24h", timeZone: zone, closeByWeekday: close });
-assert.equal(day.toISOString(), "2026-07-12T14:00:00.000Z");
+// Day passes expire at 11:59:59 PM Eastern on the calendar day of purchase.
+assert.equal(day.toISOString(), "2026-07-12T03:59:59.000Z");
 
 const week = expiry.computeExpiry(tenAm, "week", { rule: "24h", timeZone: zone, closeByWeekday: close });
 assert.equal(week.toISOString(), "2026-07-18T14:00:00.000Z");
@@ -28,7 +29,7 @@ const mondayClose = expiry.computeExpiry(mondayMorning, "day", {
   timeZone: zone,
   closeByWeekday: close
 });
-assert.equal(mondayClose.toISOString(), "2026-12-08T02:00:00.000Z");
+assert.equal(mondayClose.toISOString(), "2026-12-08T04:59:59.000Z");
 
 const saturdayLate = expiry.zonedDateTimeToUtc(2026, 12, 12, 20, 0, 0, zone);
 const nextClose = expiry.computeExpiry(saturdayLate, "day", {
@@ -36,7 +37,7 @@ const nextClose = expiry.computeExpiry(saturdayLate, "day", {
   timeZone: zone,
   closeByWeekday: close
 });
-assert.equal(nextClose.toISOString(), "2026-12-13T23:00:00.000Z");
+assert.equal(nextClose.toISOString(), "2026-12-13T04:59:59.000Z");
 
 const list = [
   { id: "a", title: "Future", starts_at: "2026-12-20T15:00:00.000Z", ends_at: null, published: true },

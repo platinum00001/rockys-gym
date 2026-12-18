@@ -58,8 +58,15 @@
       NOT_FOUND: "NOT FOUND"
     };
     banner.hidden = false;
-    banner.textContent = labels[result] || result;
-    banner.className = "status-banner status-" + String(result || "").toLowerCase();
+    var n = pass ? (pass.check_in_count || (pass.used_at ? 1 : 0)) : 0;
+    if (result === "CHECKED_IN") {
+      banner.textContent = n > 1 ? "VALID — RE-ENTRY (check-in #" + n + ")" : "VALID — CHECKED IN";
+    } else if (result === "VALID" && n > 0) {
+      banner.textContent = "VALID — already checked in " + n + (n === 1 ? " time" : " times") + " (re-entry OK)";
+    } else {
+      banner.textContent = labels[result] || result;
+    }
+    banner.className = "status-banner status-" + (result === "CHECKED_IN" ? "valid" : String(result || "").toLowerCase());
     if (!pass) {
       detail.textContent = "No pass matched that code.";
       document.getElementById("redeem").hidden = true;
@@ -73,10 +80,15 @@
       pass.pass_type === "week" ? "Week pass" : "Day pass",
       "Expires " + when.format(new Date(pass.expires_at))
     ];
-    if (pass.used_at) lines.push("Used " + when.format(new Date(pass.used_at)));
+    var count = pass.check_in_count || (pass.used_at ? 1 : 0);
+    if (count > 0) {
+      lines.push("Checked in " + count + (count === 1 ? " time" : " times") +
+        (pass.last_used_at ? ", last at " + when.format(new Date(pass.last_used_at)) : (pass.used_at ? ", first at " + when.format(new Date(pass.used_at)) : "")));
+    }
     detail.textContent = lines.filter(Boolean).join(" · ");
     var redeem = document.getElementById("redeem");
-    redeem.hidden = result !== "VALID";
+    redeem.hidden = !(result === "VALID" || result === "CHECKED_IN");
+    redeem.textContent = n > 0 ? "Check in again (re-entry)" : "Check in";
     redeem.dataset.token = pass.token || "";
   }
 

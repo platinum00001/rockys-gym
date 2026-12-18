@@ -12,11 +12,13 @@ type PassRow = {
   purchased_at: string;
   expires_at: string;
   used_at: string | null;
+  check_in_count?: number | null;
+  last_used_at?: string | null;
 };
 
 function judge(pass: PassRow | null, now = Date.now()): string {
   if (!pass) return "NOT_FOUND";
-  if (pass.used_at) return "ALREADY_USED";
+  /* Same-day re-entry: earlier check-ins do not block a pass that has not expired. */
   if (pass.status === "refunded") return "REFUNDED";
   if (new Date(pass.expires_at).getTime() <= now) return "EXPIRED";
   return "VALID";
@@ -31,6 +33,8 @@ function publicPass(pass: PassRow) {
     purchased_at: pass.purchased_at,
     expires_at: pass.expires_at,
     used_at: pass.used_at,
+    check_in_count: pass.check_in_count ?? (pass.used_at ? 1 : 0),
+    last_used_at: pass.last_used_at ?? null,
     status: pass.status
   };
 }
@@ -65,7 +69,7 @@ Deno.serve(async (req) => {
 
       const { data, error } = await admin
         .from("rockys_day_passes")
-        .select("id, token, pass_type, buyer_name, buyer_email, status, purchased_at, expires_at, used_at")
+        .select("id, token, pass_type, buyer_name, buyer_email, status, purchased_at, expires_at, used_at, check_in_count, last_used_at")
         .eq("token", token)
         .maybeSingle();
       if (error) return json({ error: "Could not read the pass" }, 500);
@@ -74,16 +78,26 @@ Deno.serve(async (req) => {
 
       if (action === "redeem") {
         if (result !== "VALID" || !pass) return json({ result, pass: pass ? staffPass(pass) : null });
-        const usedAt = new Date().toISOString();
-        const { error: updateError } = await admin
+        const nowIso = new Date().toISOString();
+        const before = pass.check_in_count ?? (pass.used_at ? 1 : 0);
+        const update: Record<string, unknown> = {
+          check_in_count: before + 1,
+          last_used_at: nowIso
+        };
+        if (!pass.used_at) update.used_at = nowIso; /* first check-in */
+        const { data: saved, error: updateError } = await admin
           .from("rockys_day_passes")
-          .update({ used_at: usedAt, status: "redeemed" })
+          .update(update)
           .eq("id", pass.id)
-          .is("used_at", null);
+          .select("used_at, check_in_count, last_used_at")
+          .maybeSingle();
         if (updateError) return json({ error: "Could not check in" }, 500);
-        pass.used_at = usedAt;
-        pass.status = "redeemed";
-        return json({ result: "ALREADY_USED", pass: staffPass(pass) });
+        if (saved) {
+          pass.used_at = saved.used_at;
+          pass.check_in_count = saved.check_in_count;
+          pass.last_used_at = saved.last_used_at;
+        }
+        return json({ result: "CHECKED_IN", check_in_number: before + 1, pass: staffPass(pass) });
       }
 
       return json({
@@ -97,7 +111,7 @@ Deno.serve(async (req) => {
       if (!orderId || orderId.length > 80) return json({ result: "NOT_FOUND", pass: null });
       const { data, error } = await admin
         .from("rockys_day_passes")
-        .select("id, token, pass_type, buyer_name, buyer_email, status, purchased_at, expires_at, used_at")
+        .select("id, token, pass_type, buyer_name, buyer_email, status, purchased_at, expires_at, used_at, check_in_count, last_used_at")
         .eq("square_order_id", orderId)
         .maybeSingle();
       if (error) return json({ error: "Could not read the pass" }, 500);

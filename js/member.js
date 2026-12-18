@@ -398,7 +398,7 @@
     }
     var saved = await loadRows("rockys_saved_items", "select=*&order=created_at.desc");
     var rsvps = await loadRows("rockys_member_rsvps", "select=*&order=created_at.desc");
-    var passes = await loadRows("rockys_day_passes", "select=id,token,pass_type,buyer_name,purchased_at,expires_at,used_at,status&order=purchased_at.desc");
+    var passes = await loadRows("rockys_day_passes", "select=id,token,pass_type,buyer_name,purchased_at,expires_at,used_at,check_in_count,status&order=purchased_at.desc");
     var foods = await loadRows("rockys_food_logs", "select=*&eaten_on=eq." + today() + "&order=created_at.desc");
     var workouts = await loadRows("rockys_workouts", "select=*&order=trained_on.desc&limit=30");
     var body = await loadRows("rockys_body_stats", "select=*&order=measured_on.asc");
@@ -440,7 +440,7 @@
       return '<article class="pass-mini"><p class="eyebrow">' + esc(state.replace("_", " ")) + "</p>" +
         "<p>" + esc(pass.pass_type) + " pass</p>" +
         '<div class="mini-qr" data-token="' + esc(pass.token) + '"></div>' +
-        (pass.used_at ? "<p>Checked in " + esc(new Date(pass.used_at).toLocaleString()) + "</p>" : "<p>Not checked in yet</p>") +
+        ((pass.check_in_count || (pass.used_at ? 1 : 0)) > 0 ? "<p>Checked in " + esc(String(pass.check_in_count || 1)) + ((pass.check_in_count || 1) === 1 ? " time" : " times") + (state === "VALID" && pass.pass_type !== "week" ? " · re-entry OK today" : "") + "</p>" : "<p>Not checked in yet</p>") +
         "</article>";
     }).join("");
     return '<section class="card" id="passes"><h2>My passes</h2><div class="stack">' + cards + "</div></section>";

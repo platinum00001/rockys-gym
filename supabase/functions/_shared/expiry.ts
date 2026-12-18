@@ -93,14 +93,18 @@ export function closeMapFromEnv(): CloseMap {
   };
 }
 
+/* Day passes are good for the calendar day they are bought (America/New_York),
+   as many visits as the holder wants that day. They expire at 11:59:59 PM ET
+   on the purchase day, so a pass bought after closing still works for the rest
+   of that day. No function secret is needed. Week passes still last 7 days. */
+export function endOfCalendarDay(purchased: Date, timeZone = "America/New_York"): Date {
+  const local = zonedParts(purchased, timeZone);
+  return zonedDateTimeToUtc(local.year, local.month, local.day, 23, 59, 59, timeZone);
+}
+
 export function computeExpiry(purchased: Date, passType: string): Date {
   if (passType === "week") {
     return new Date(purchased.getTime() + 7 * 24 * 60 * 60 * 1000);
   }
-  const rule = Deno.env.get("ROCKYS_PASS_EXPIRY_RULE") || "24h";
-  if (rule === "end_of_business_day") {
-    const zone = Deno.env.get("ROCKYS_BUSINESS_TIMEZONE") || "America/New_York";
-    return endOfBusinessDay(purchased, zone, closeMapFromEnv());
-  }
-  return new Date(purchased.getTime() + 24 * 60 * 60 * 1000);
+  return endOfCalendarDay(purchased, Deno.env.get("ROCKYS_BUSINESS_TIMEZONE") || "America/New_York");
 }

@@ -1,5 +1,5 @@
 /* Expiry and Eastern Time helpers.
-   Week passes last 7 days. Day passes follow config.passExpiryRule.
+   Week passes last 7 days. Day passes expire at 11:59:59 PM Eastern on the calendar day of purchase.
    The Edge Function copy is supabase/functions/_shared/expiry.ts — keep in sync. */
 (function (root, factory) {
   var api = factory();
@@ -97,10 +97,10 @@
     if (passType === "week") {
       return new Date(when.getTime() + 7 * 24 * 60 * 60 * 1000);
     }
-    if (opts.rule === "end_of_business_day") {
-      return endOfBusinessDay(when, opts.timeZone || "America/New_York", opts.closeByWeekday || {});
-    }
-    return new Date(when.getTime() + 24 * 60 * 60 * 1000);
+    /* Day passes expire at 11:59:59 PM Eastern on the calendar day of purchase. */
+    var zone = opts.timeZone || "America/New_York";
+    var local = zonedParts(when, zone);
+    return zonedDateTimeToUtc(local.year, local.month, local.day, 23, 59, 59, zone);
   }
 
   function dayPassSentence(rule) {

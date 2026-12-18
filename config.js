@@ -20,7 +20,7 @@ window.ROCKYS_CONFIG = {
 
   /* "24h" or "end_of_business_day".
      Must match the ROCKYS_PASS_EXPIRY_RULE Edge Function secret.
-     24h = expires 24 hours after purchase.
+     (legacy) Day passes now always expire at 11:59:59 PM Eastern on the calendar day of purchase.
      end_of_business_day = expires at that day's closing time
      (or the next closing time if the pass is bought after close).
      Week passes always last 7 days. */
