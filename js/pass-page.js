@@ -73,8 +73,7 @@
 
   async function loadPass(token) {
     var local = window.RockysPasses.findLocal(token);
-    if (local) return local;
-    if (!site().supabaseReady()) return null;
+    if (!site().supabaseReady()) return local || null;
     var res = await fetch(site().supabaseBase() + "/functions/v1/rockys-verify-pass", {
       method: "POST",
       headers: {
@@ -84,9 +83,10 @@
       },
       body: JSON.stringify({ action: "buyer", token: token })
     });
-    if (!res.ok) return null;
+    if (!res.ok) return local || null;
     var data = await res.json();
-    return data.pass || null;
+    /* Prefer the server copy so check-in counts stay current; fall back to the local demo copy. */
+    return data.pass || local || null;
   }
 
   async function pollOrder(orderId) {
