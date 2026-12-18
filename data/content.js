@@ -44,7 +44,7 @@ window.ROCKYS_CONTENT = {
       amount: "$15",
       cents: 1500,
       period: "one day",
-      blurb: "Open gym for the day. You get a QR pass after you pay.",
+      blurb: "Good for the calendar day you buy it, as many times as you want that day. You get a QR pass after you pay.",
       squareKey: "dayPass",
       passType: "day"
     },
@@ -311,7 +311,7 @@ window.ROCKYS_CONTENT = {
     },
     {
       q: "Do you help people in recovery?",
-      a: "The discounted monthly rate is $28 for people in recovery, along with seniors, military, the medical field, and students. Rocky keeps the doors open on holidays for people in recovery and sober houses, and the gym works with recovery groups including Gosnold, Foundations, and RCI."
+      a: "The discounted monthly rate is $28 for people in recovery, along with seniors, military, the medical field, and students. Rocky keeps the doors open on holidays for people in recovery and sober houses, and the gym works with recovery groups including Foundations and RCI."
     },
     {
       q: "Can I rent a U-Haul here?",

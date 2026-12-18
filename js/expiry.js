@@ -104,10 +104,8 @@
   }
 
   function dayPassSentence(rule) {
-    if (rule === "end_of_business_day") {
-      return "A day pass expires at closing time on the day it is bought. Bought after close, it expires at the next closing time.";
-    }
-    return "A day pass expires 24 hours after purchase.";
+    /* Copy only: a day pass is good for the calendar day of purchase, any number of visits. */
+    return "A day pass is good for the calendar day you buy it, as many times as you want that day.";
   }
 
   function toDatetimeLocalValue(iso, timeZone) {

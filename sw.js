@@ -1,4 +1,4 @@
-var CACHE = "rockys-shell-v3";
+var CACHE = "rockys-shell-v4";
 var SHELL = [
   "./",
   "./index.html",
